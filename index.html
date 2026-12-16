@@ -299,11 +299,11 @@
                     <i data-lucide="clock" class="w-4 h-4 text-sky-500"></i>
                     <h3 class="font-bold text-sm sm:text-base">Saatlik Hava & Rüzgar Akışı</h3>
                 </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Detay için saate dokunun</span>
+                <span class="text-xs text-slate-500 dark:text-slate-400">Detay için saate dokunun • Sürükleyerek kaydırın</span>
             </div>
 
             <!-- Yatay Kaydırılabilir Saat Kartları -->
-            <div id="hourly-scroll-container" class="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar">
+            <div id="hourly-scroll-container" class="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar cursor-grab select-none">
                 <!-- JS ile doldurulacak -->
             </div>
 
@@ -375,7 +375,8 @@
             tripOrigin: null,
             tripDest: null,
             lastSuccessTime: null,
-            isRefreshing: false
+            isRefreshing: false,
+            isDraggingHourly: false
         };
 
         // Türkçe Gün ve Ay İsimleri
@@ -465,6 +466,16 @@
             return rel > 0 && rel < 180 ? 'Sağdan Yan Rüzgar' : 'Soldan Yan Rüzgar';
         }
 
+        function getRiskMetaFromScore(score) {
+            if (score < 50) {
+                return { level: 'danger', label: 'YÜKSEK RİSK', headline: 'Dikkat! Tehlikeli Sürüş Koşulları' };
+            }
+            if (score < 80) {
+                return { level: 'caution', label: 'ORTA RİSK', headline: 'Dikkatli ve Kontrollü Sürüş Önerilir' };
+            }
+            return { level: 'safe', label: 'GÜVENLİ', headline: 'Sürüş Koşulları İdeal' };
+        }
+
         // Motorcu Sürüş Güvenlik Skoru Algoritması (0 - 100)
         function calculateSafetyScore({ windSpeed, windGust, precip, precipProb, temp, weatherCode, visibility }) {
             let score = 100;
@@ -524,21 +535,52 @@
                 reasons.push('Rüzgar, sıcaklık ve zemin koşulları sürüşe uygun');
             }
 
-            let level = 'safe';
-            let label = 'GÜVENLİ';
-            let headline = 'Sürüş Koşulları İdeal';
+            const meta = getRiskMetaFromScore(score);
+            return { score, ...meta, reasons };
+        }
 
-            if (score < 50) {
-                level = 'danger';
-                label = 'YÜKSEK RİSK';
-                headline = 'Dikkat! Tehlikeli Sürüş Koşulları';
-            } else if (score < 80) {
-                level = 'caution';
-                label = 'ORTA RİSK';
-                headline = 'Dikkatli ve Kontrollü Sürüş Önerilir';
+        // Günlük Güvenlik Skoru:
+        // - Bugün (dayIdx === 0): Seçili/aktif saatin skorunu birebir kopyalar
+        // - Diğer günler (dayIdx > 0): O günün 24 saatlik saatlik skor ortalamasını verir
+        function calculateDailySafetyScore(dayIndex) {
+            const data = appState.weatherData;
+            const h = data.hourly;
+
+            if (dayIndex === 0) {
+                const activeHour = appState.selectedHourIndex !== null ? appState.selectedHourIndex : new Date().getHours();
+                const flatIdx = activeHour;
+                return calculateSafetyScore({
+                    windSpeed: h.wind_speed_10m[flatIdx],
+                    windGust: h.wind_gusts_10m[flatIdx],
+                    precip: h.precipitation[flatIdx],
+                    precipProb: h.precipitation_probability[flatIdx],
+                    temp: h.temperature_2m[flatIdx],
+                    weatherCode: h.weather_code[flatIdx],
+                    visibility: h.visibility ? h.visibility[flatIdx] : 10000
+                });
             }
 
-            return { score, level, label, headline, reasons };
+            let totalScore = 0;
+            let count = 0;
+            for (let hr = 0; hr < 24; hr++) {
+                const idx = dayIndex * 24 + hr;
+                if (idx >= h.time.length) break;
+                const hrSafety = calculateSafetyScore({
+                    windSpeed: h.wind_speed_10m[idx],
+                    windGust: h.wind_gusts_10m[idx],
+                    precip: h.precipitation[idx],
+                    precipProb: h.precipitation_probability[idx],
+                    temp: h.temperature_2m[idx],
+                    weatherCode: h.weather_code[idx],
+                    visibility: h.visibility ? h.visibility[idx] : 10000
+                });
+                totalScore += hrSafety.score;
+                count += 1;
+            }
+
+            const avgScore = count > 0 ? Math.round(totalScore / count) : 100;
+            const meta = getRiskMetaFromScore(avgScore);
+            return { score: avgScore, ...meta, reasons: [] };
         }
 
         // ==========================================
@@ -786,7 +828,7 @@
                     : 'text-slate-500 dark:text-slate-400';
 
                 html += `
-                    <button onclick="selectHour(${hr})" class="shrink-0 w-20 p-2.5 rounded-xl border ${cardBorder} flex flex-col items-center gap-1.5 transition text-center">
+                    <button type="button" onclick="handleHourClick(${hr})" class="shrink-0 w-20 p-2.5 rounded-xl border ${cardBorder} flex flex-col items-center gap-1.5 transition text-center">
                         <div class="flex items-center justify-between w-full">
                             <span class="text-[11px] font-bold ${hourTextClass}">${String(hr).padStart(2, '0')}:00</span>
                             <span class="w-2 h-2 rounded-full ${dotColor}"></span>
@@ -805,12 +847,66 @@
             container.innerHTML = html;
         }
 
+        function handleHourClick(hr) {
+            if (appState.isDraggingHourly) return;
+            selectHour(hr);
+        }
+
         function selectHour(hr) {
             appState.selectedHourIndex = hr;
             renderCurrentOrSelectedSlot();
             renderHourlyStrip();
             renderRainAndWindChart();
+            renderDailyList();
             lucide.createIcons();
+        }
+
+        // Masaüstü sürükleyerek ve tekerlekle yatay kaydırma desteği
+        function enableHourlyDesktopScroll() {
+            const container = document.getElementById('hourly-scroll-container');
+            if (!container) return;
+
+            let isMouseDown = false;
+            let startX = 0;
+            let startScrollLeft = 0;
+
+            container.addEventListener('mousedown', (e) => {
+                if (e.button !== 0) return;
+                isMouseDown = true;
+                appState.isDraggingHourly = false;
+                startX = e.pageX - container.offsetLeft;
+                startScrollLeft = container.scrollLeft;
+                container.classList.remove('cursor-grab');
+                container.classList.add('cursor-grabbing');
+            });
+
+            window.addEventListener('mouseup', () => {
+                if (!isMouseDown) return;
+                isMouseDown = false;
+                container.classList.remove('cursor-grabbing');
+                container.classList.add('cursor-grab');
+                setTimeout(() => {
+                    appState.isDraggingHourly = false;
+                }, 40);
+            });
+
+            container.addEventListener('mousemove', (e) => {
+                if (!isMouseDown) return;
+                const x = e.pageX - container.offsetLeft;
+                const walk = x - startX;
+                if (Math.abs(walk) > 5) {
+                    appState.isDraggingHourly = true;
+                    e.preventDefault();
+                    container.scrollLeft = startScrollLeft - walk * 1.25;
+                }
+            });
+
+            container.addEventListener('wheel', (e) => {
+                if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                    container.scrollLeft += e.deltaY;
+                    e.preventDefault();
+                }
+            }, { passive: false });
         }
 
         // 24 Saatlik Yağış (Yeşil Sütun) & Rüzgar/Atılım (Kırmızı Çizgi) Grafiği
@@ -945,18 +1041,9 @@
                 const maxT = Math.round(d.temperature_2m_max[i]);
                 const minT = Math.round(d.temperature_2m_min[i]);
                 const maxGust = Math.round(d.wind_gusts_10m_max[i]);
-                const precipSum = d.precipitation_sum[i] || 0;
                 const probMax = d.precipitation_probability_max[i] || 0;
 
-                const safety = calculateSafetyScore({
-                    windSpeed: d.wind_speed_10m_max[i],
-                    windGust: maxGust,
-                    precip: precipSum,
-                    precipProb: probMax,
-                    temp: minT,
-                    weatherCode: d.weather_code[i],
-                    visibility: 10000
-                });
+                const safety = calculateDailySafetyScore(i);
 
                 const badgeStyle = safety.level === 'safe'
                     ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
@@ -968,7 +1055,7 @@
                 const rowBg = isSelected ? 'bg-sky-500/10 rounded-xl px-3' : 'px-2 hover:bg-slate-50 dark:hover:bg-cockpit-800/50 rounded-xl';
 
                 html += `
-                    <button onclick="selectDay(${i})" class="w-full py-3 flex items-center justify-between gap-2 transition text-left ${rowBg}">
+                    <button type="button" onclick="selectDay(${i})" class="w-full py-3 flex items-center justify-between gap-2 transition text-left ${rowBg}">
                         <div class="flex items-center gap-3 min-w-[130px] sm:min-w-[170px]">
                             <i data-lucide="${wmo.icon}" class="w-5 h-5 text-sky-500 shrink-0"></i>
                             <div>
@@ -1341,6 +1428,7 @@
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
             initTripSelectors();
+            enableHourlyDesktopScroll();
 
             // Yenile Butonu
             document.getElementById('refresh-btn').addEventListener('click', () => refreshCurrentWeather({ silent: false }));
