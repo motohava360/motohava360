@@ -34,7 +34,7 @@
     }
 
     .container {
-      max-width: 920px;
+      max-width: 1040px;
       margin: 0 auto;
       display: grid;
       gap: 14px;
@@ -52,15 +52,8 @@
       gap: 12px;
     }
 
-    .brand h1 {
-      font-size: 1.35rem;
-      letter-spacing: 0.2px;
-    }
-
-    .brand p {
-      color: var(--muted);
-      font-size: 0.88rem;
-    }
+    .brand h1 { font-size: 1.35rem; }
+    .brand p { color: var(--muted); font-size: 0.88rem; }
 
     .status-bar {
       display: flex;
@@ -88,39 +81,26 @@
       background: var(--muted);
     }
 
-    .status-pill.live {
-      background: var(--safe-bg);
-      border-color: var(--safe-border);
-      color: var(--safe-text);
-    }
+    .status-pill.live { background: var(--safe-bg); border-color: var(--safe-border); color: var(--safe-text); }
     .status-pill.live .dot { background: var(--safe-text); }
-
-    .status-pill.stale {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-      color: var(--danger-text);
-    }
+    .status-pill.stale { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
     .status-pill.stale .dot { background: var(--danger-text); }
-
-    .status-pill.loading {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-      color: var(--warn-text);
-    }
+    .status-pill.loading { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
     .status-pill.loading .dot { background: var(--warn-text); }
 
     button {
-      background: var(--surface-2);
+      background: #1f2b3f;
       color: var(--text);
-      border: 1px solid var(--border);
+      border: 1px solid #354766;
       border-radius: 9px;
-      padding: 7px 12px;
-      font-size: 0.85rem;
+      padding: 9px 14px;
+      font-size: 0.86rem;
       font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    button:hover { border-color: #465a7e; }
+    button:hover { border-color: #5c78a8; background: #26354e; }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .card {
@@ -134,17 +114,57 @@
       font-size: 1rem;
       font-weight: 700;
       margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .controls-row {
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 400;
+    }
+
+    .planner-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 10px;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
     }
 
-    input, select {
-      width: 100%;
+    @media (max-width: 760px) {
+      .planner-grid { grid-template-columns: 1fr; }
+    }
+
+    .tool-box {
       background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .tool-box-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .inline-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .inline-group input {
+      flex: 1 1 150px;
+    }
+
+    input {
+      width: 100%;
+      background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 9px;
@@ -160,35 +180,25 @@
       gap: 14px;
       border-radius: 12px;
       padding: 16px;
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       background: var(--surface-2);
     }
 
-    .score-box.state-safe {
-      background: var(--safe-bg);
-      border-color: var(--safe-border);
-    }
+    .score-box.state-safe { background: var(--safe-bg); border-color: var(--safe-border); }
+    .score-box.state-warn { background: var(--warn-bg); border-color: var(--warn-border); }
+    .score-box.state-danger { background: var(--danger-bg); border-color: var(--danger-border); }
 
-    .score-box.state-warn {
-      background: var(--warn-bg);
-      border-color: var(--warn-border);
-    }
-
-    .score-box.state-danger {
-      background: var(--danger-bg);
-      border-color: var(--danger-border);
-    }
-
-    .score-num {
-      font-size: 2rem;
-      font-weight: 800;
-    }
+    .score-num { font-size: 2rem; font-weight: 800; }
 
     .metrics-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
       gap: 10px;
       margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .metrics-grid { grid-template-columns: repeat(2, 1fr); }
     }
 
     .metric {
@@ -219,13 +229,10 @@
     .alert-item.danger { border-color: var(--danger-border); color: var(--danger-text); }
     .alert-item.safe { border-color: var(--safe-border); color: var(--safe-text); }
 
-    .hourly-strip {
+    .hourly-grid {
       display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: minmax(84px, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
       gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 4px;
     }
 
     .hour-card {
@@ -251,10 +258,43 @@
     .hour-card.selected.state-warn { background: var(--warn-bg); color: var(--warn-text); }
     .hour-card.selected.state-danger { background: var(--danger-bg); color: var(--danger-text); }
 
+    .chart-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .chart-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-bar {
+      width: 12px;
+      height: 10px;
+      border-radius: 2px;
+      background: #22c55e;
+      opacity: 0.7;
+      display: inline-block;
+    }
+
     .chart-wrap {
       width: 100%;
-      overflow-x: auto;
-      margin-top: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
     }
 
     .daily-list {
@@ -266,12 +306,12 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1.5px solid var(--border);
-      cursor: pointer;
       font-size: 0.9rem;
     }
 
@@ -320,12 +360,22 @@
 
     <section class="card">
       <div class="card-title">Konum ve Haritasız Yolculuk Planlayıcı</div>
-      <div class="controls-row">
-        <input id="cityInput" type="text" placeholder="Şehir veya ilçe ara (ör. Silivri, Pendik)" />
-        <button type="button" onclick="searchCityAndLoad()">Konum Bul</button>
-        <input id="originInput" type="text" placeholder="Çıkış noktası (ör. Pendik)" />
-        <input id="destInput" type="text" placeholder="Varış noktası (ör. Silivri)" />
-        <button type="button" onclick="planRoute()">Rotayı Hesapla</button>
+      <div class="planner-grid">
+        <div class="tool-box">
+          <div class="tool-box-title">Konum Değiştir</div>
+          <div class="inline-group">
+            <input id="cityInput" type="text" placeholder="Şehir veya ilçe (ör. Silivri, Pendik)" />
+            <button type="button" onclick="searchCityAndLoad()">Konum Bul</button>
+          </div>
+        </div>
+        <div class="tool-box">
+          <div class="tool-box-title">İki Nokta Arası Varış Tahmini</div>
+          <div class="inline-group">
+            <input id="originInput" type="text" placeholder="Çıkış (ör. Pendik)" />
+            <input id="destInput" type="text" placeholder="Varış (ör. Silivri)" />
+            <button type="button" onclick="planRoute()">Rotayı Hesapla</button>
+          </div>
+        </div>
       </div>
       <div id="routeSummary" class="alert-item" style="margin-top: 10px;">
         Mevcut konumunuz için canlı sürüş analizi gösteriliyor. İsterseniz iki nokta arası tahmini süre ve varış saati rüzgar/yağış kontrolü yapabilirsiniz.
@@ -349,12 +399,20 @@
     </section>
 
     <section class="card">
-      <div class="card-title">24 Saatlik Akış</div>
-      <div id="hourlyStrip" class="hourly-strip"></div>
+      <div class="card-title">
+        <span>24 Saatlik Akış</span>
+        <span class="card-sub">Detay görmek için bir saate tıklayın</span>
+      </div>
+      <div id="hourlyGrid" class="hourly-grid"></div>
     </section>
 
     <section class="card">
       <div class="card-title">24 Saatlik Yağış ve Rüzgar Hamlesi Grafiği</div>
+      <div class="chart-legend">
+        <span><i class="legend-line" style="background:#facc15;"></i>Rüzgar Hamlesi (km/sa)</span>
+        <span><i class="legend-line" style="background:#9aa7bc; border-top:1px dashed #9aa7bc; height:0;"></i>Ortalama Rüzgar</span>
+        <span><i class="legend-bar"></i>Yağış (mm)</span>
+      </div>
       <div id="chartWrap" class="chart-wrap"></div>
     </section>
 
@@ -386,6 +444,14 @@
 
     function formatTime(date) {
       return date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function toLocalHourKey(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, "0");
+      const d = String(date.getDate()).padStart(2, "0");
+      const h = String(date.getHours()).padStart(2, "0");
+      return `${y}-${m}-${d}T${h}`;
     }
 
     function setStatus(text, type) {
@@ -428,12 +494,15 @@
       score = Math.max(5, Math.min(100, score));
 
       let levelClass = "state-safe";
+      let levelShort = "safe";
       let statusText = "Güvenli";
       if (score < 55) {
         levelClass = "state-danger";
+        levelShort = "danger";
         statusText = "Yüksek Risk";
       } else if (score < 80) {
         levelClass = "state-warn";
+        levelShort = "warn";
         statusText = "Orta Risk";
       }
 
@@ -441,7 +510,7 @@
         warnings.push({ level: "safe", text: "Belirgin meteorolojik sürüş engeli görünmüyor; standart takip mesafesini koruyun." });
       }
 
-      return { score, levelClass, statusText, warnings };
+      return { score, levelClass, levelShort, statusText, warnings };
     }
 
     async function fetchForecastData() {
@@ -450,8 +519,8 @@
       if (!res.ok) throw new Error("Hava verisi alınamadı");
       const data = await res.json();
 
-      const nowIso = new Date().toISOString().slice(0, 13);
-      let startIdx = data.hourly.time.findIndex(t => t.slice(0, 13) >= nowIso);
+      const nowLocalKey = toLocalHourKey(new Date());
+      let startIdx = data.hourly.time.findIndex(t => t.slice(0, 13) >= nowLocalKey);
       if (startIdx < 0) startIdx = 0;
 
       state.hourly = data.hourly.time.slice(startIdx, startIdx + 24).map((t, i) => {
@@ -504,14 +573,14 @@
         .map(w => `<div class="alert-item ${w.level}">${w.text}</div>`)
         .join("");
 
-      renderHourlyStrip();
+      renderHourlyGrid();
       renderRainAndWindChart();
       renderDailyList();
     }
 
-    function renderHourlyStrip() {
-      const strip = document.getElementById("hourlyStrip");
-      strip.innerHTML = state.hourly.map((h, i) => {
+    function renderHourlyGrid() {
+      const grid = document.getElementById("hourlyGrid");
+      grid.innerHTML = state.hourly.map((h, i) => {
         const ev = evaluateHourSafety(h);
         const dt = new Date(h.time);
         const label = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
@@ -519,7 +588,7 @@
         return `
           <div class="hour-card ${ev.levelClass} ${selectedClass}" onclick="selectHour(${i})">
             <div>${label}</div>
-            <div style="margin-top:4px;">${h.temp.toFixed(0)}°C</div>
+            <div style="margin-top:4px; font-weight:700;">${h.temp.toFixed(0)}°C</div>
             <div style="font-size:0.75rem; opacity:0.9;">${Math.round(h.gust)} km/sa</div>
           </div>
         `;
@@ -533,65 +602,70 @@
 
     function renderRainAndWindChart() {
       const hours = state.hourly;
-      if (!hours || !hours.length) return;
+      const wrap = document.getElementById("chartWrap");
+      if (!hours || !hours.length) {
+        wrap.innerHTML = "";
+        return;
+      }
 
-      const barWidth = 22;
-      const gap = 10;
-      const chartWidth = Math.max(520, hours.length * (barWidth + gap) + 40);
-      const chartHeight = 170;
-      const topPad = 20;
-      const plotHeight = 115;
+      const width = Math.max(640, wrap.clientWidth - 16 || 860);
+      const height = 185;
+      const leftPad = 36;
+      const rightPad = 16;
+      const topPad = 18;
+      const bottomPad = 28;
+      const plotW = width - leftPad - rightPad;
+      const plotH = height - topPad - bottomPad;
+      const stepX = plotW / Math.max(1, hours.length - 1);
 
       const maxGust = Math.max(40, ...hours.map(h => h.gust || 0));
-      const maxPrecip = Math.max(5, ...hours.map(h => h.precip || 0));
+      const maxPrecip = Math.max(4, ...hours.map(h => h.precip || 0));
 
-      let svgContent = "";
+      let svg = `
+        <line x1="${leftPad}" y1="${topPad}" x2="${leftPad}" y2="${topPad + plotH}" stroke="#263248" stroke-width="1" />
+        <line x1="${leftPad}" y1="${topPad + plotH}" x2="${width - rightPad}" y2="${topPad + plotH}" stroke="#263248" stroke-width="1" />
+        <text x="${leftPad - 6}" y="${topPad + 6}" fill="#9aa7bc" font-size="10" text-anchor="end">${Math.round(maxGust)}</text>
+        <text x="${leftPad - 6}" y="${topPad + plotH}" fill="#9aa7bc" font-size="10" text-anchor="end">0</text>
+      `;
+
+      const barW = Math.max(8, Math.min(18, stepX * 0.55));
 
       hours.forEach((h, i) => {
-        const x = 24 + i * (barWidth + gap);
+        const cx = leftPad + i * stepX;
         const pVal = h.precip || 0;
-        const barH = Math.round((pVal / maxPrecip) * (plotHeight * 0.65));
-        const barY = topPad + plotHeight - barH;
-        const ev = evaluateHourSafety(h);
-
-        let strokeColor = "#22c55e";
-        if (ev.levelClass === "state-warn") strokeColor = "#eab308";
-        if (ev.levelClass === "state-danger") strokeColor = "#ef4444";
+        const barH = Math.round((pVal / maxPrecip) * (plotH * 0.65));
+        const barY = topPad + plotH - barH;
 
         if (i === state.selectedHourIndex) {
-          svgContent += `<rect x="${x - 3}" y="${topPad - 4}" width="${barWidth + 6}" height="${plotHeight + 8}" rx="6" fill="none" stroke="${strokeColor}" stroke-width="2" />`;
+          svg += `<line x1="${cx}" y1="${topPad}" x2="${cx}" y2="${topPad + plotH}" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="2 2" />`;
         }
 
         if (barH > 0) {
-          svgContent += `<rect x="${x}" y="${barY}" width="${barWidth}" height="${barH}" rx="3" fill="#22c55e" opacity="0.65" />`;
+          svg += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${barY}" width="${barW}" height="${barH}" rx="2" fill="#22c55e" opacity="0.65" />`;
         }
 
-        const timeLabel = new Date(h.time).toLocaleTimeString("tr-TR", { hour: "2-digit" });
         if (i % 2 === 0) {
-          svgContent += `<text x="${x + barWidth / 2}" y="${chartHeight - 10}" fill="#9aa7bc" font-size="10" text-anchor="middle">${timeLabel}</text>`;
+          const lbl = new Date(h.time).toLocaleTimeString("tr-TR", { hour: "2-digit" });
+          svg += `<text x="${cx}" y="${height - 8}" fill="#9aa7bc" font-size="10" text-anchor="middle">${lbl}</text>`;
         }
       });
 
-      const gustPoints = hours.map((h, i) => {
-        const cx = 24 + i * (barWidth + gap) + barWidth / 2;
-        const cy = topPad + plotHeight - ((h.gust || 0) / maxGust) * plotHeight;
-        return `${cx},${cy.toFixed(1)}`;
+      const gustPts = hours.map((h, i) => {
+        const cx = leftPad + i * stepX;
+        const cy = topPad + plotH - ((h.gust || 0) / maxGust) * plotH;
+        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
       }).join(" ");
 
-      const windPoints = hours.map((h, i) => {
-        const cx = 24 + i * (barWidth + gap) + barWidth / 2;
-        const cy = topPad + plotHeight - ((h.wind || 0) / maxGust) * plotHeight;
-        return `${cx},${cy.toFixed(1)}`;
+      const windPts = hours.map((h, i) => {
+        const cx = leftPad + i * stepX;
+        const cy = topPad + plotH - ((h.wind || 0) / maxGust) * plotH;
+        return `${cx.toFixed(1)},${cy.toFixed(1)}`;
       }).join(" ");
 
-      svgContent += `<polyline fill="none" stroke="#9aa7bc" stroke-width="1.5" stroke-dasharray="4 3" points="${windPoints}" />`;
-      svgContent += `<polyline fill="none" stroke="#facc15" stroke-width="2" points="${gustPoints}" />`;
+      svg += `<polyline fill="none" stroke="#9aa7bc" stroke-width="1.5" stroke-dasharray="4 3" points="${windPts}" />`;
+      svg += `<polyline fill="none" stroke="#facc15" stroke-width="2.2" points="${gustPts}" />`;
 
-      document.getElementById("chartWrap").innerHTML = `
-        <svg width="${chartWidth}" height="${chartHeight}" viewBox="0 0 ${chartWidth} ${chartHeight}">
-          ${svgContent}
-        </svg>
-      `;
+      wrap.innerHTML = `<svg width="100%" height="${height}" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">${svg}</svg>`;
     }
 
     function renderDailyList() {
@@ -638,10 +712,12 @@
       const dest = document.getElementById("destInput").value.trim();
       const summaryEl = document.getElementById("routeSummary");
       if (!origin || !dest) {
+        summaryEl.className = "alert-item warn";
         summaryEl.textContent = "Lütfen çıkış ve varış noktalarını girin.";
         return;
       }
 
+      summaryEl.className = "alert-item";
       summaryEl.textContent = "Rota ve tahmini varış saatindeki hava koşulları hesaplanıyor...";
       try {
         const [p1, p2] = await Promise.all([geocodePoint(origin), geocodePoint(dest)]);
@@ -658,19 +734,21 @@
 
         const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p2.latitude}&longitude=${p2.longitude}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timezone=auto&forecast_days=2`);
         const wData = await wRes.json();
-        const targetIso = arrival.toISOString().slice(0, 13);
-        let idx = wData.hourly.time.findIndex(t => t.slice(0, 13) >= targetIso);
+        const targetKey = toLocalHourKey(arrival);
+        let idx = wData.hourly.time.findIndex(t => t.slice(0, 13) >= targetKey);
         if (idx < 0) idx = 0;
 
+        const tempVal = wData.hourly.temperature_2m[idx];
+        const gustVal = wData.hourly.wind_gusts_10m[idx] ?? 0;
         const destEval = evaluateHourSafety({
-          temp: wData.hourly.temperature_2m[idx],
+          temp: tempVal,
           precip: wData.hourly.precipitation[idx] ?? 0,
           precipProb: wData.hourly.precipitation_probability[idx] ?? 0,
-          gust: wData.hourly.wind_gusts_10m[idx] ?? 0
+          gust: gustVal
         });
 
-        summaryEl.className = `alert-item ${destEval.level === "safe" ? "safe" : destEval.level === "warn" ? "warn" : "danger"}`;
-        summaryEl.textContent = `${p1.name} → ${p2.name}: ${km} km, yaklaşık ${mins} dk (Tahmini varış ${arrivalStr}). Varışta ${p2.name} için durum: ${destEval.statusText} (${destEval.score}%) · ${wData.hourly.temperature_2m[idx].toFixed(1)}°C, hamle ${Math.round(wData.hourly.wind_gusts_10m[idx] ?? 0)} km/sa.`;
+        summaryEl.className = `alert-item ${destEval.levelShort}`;
+        summaryEl.textContent = `${p1.name} → ${p2.name}: ${km} km, yaklaşık ${mins} dk (Tahmini varış ${arrivalStr}). Varışta ${p2.name} için durum: ${destEval.statusText} (${destEval.score}%) · ${tempVal.toFixed(1)}°C, hamle ${Math.round(gustVal)} km/sa.`;
       } catch (err) {
         summaryEl.className = "alert-item warn";
         summaryEl.textContent = "Rota bilgisi şu an alınamadı. Bağlantıyı veya nokta adlarını kontrol edip tekrar deneyin.";
@@ -692,6 +770,10 @@
 
     window.addEventListener("online", () => {
       refreshWeatherData();
+    });
+
+    window.addEventListener("resize", () => {
+      renderRainAndWindChart();
     });
 
     document.addEventListener("visibilitychange", () => {
