@@ -1,1351 +1,723 @@
 <!DOCTYPE html>
-<html lang="tr" class="dark">
+<html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MotoHava360 — Motosiklet Hava ve Sürüş Güvenliği</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            darkMode: 'class',
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        cockpit: {
-                            950: '#090d16',
-                            900: '#0f1623',
-                            800: '#172033',
-                            700: '#23304a',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* Özel Kaydırma Çubuğu */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        /* Yumuşak Geçişler */
-        .glass-panel {
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MotoHava360 — Motosiklet Hava ve Sürüş Güvenliği</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #192232;
+      --border: #263248;
+      --text: #eef2f7;
+      --muted: #9aa7bc;
+      --safe-bg: rgba(22, 163, 74, 0.14);
+      --safe-border: #22c55e;
+      --safe-text: #4ade80;
+      --warn-bg: rgba(234, 179, 8, 0.14);
+      --warn-border: #eab308;
+      --warn-text: #facc15;
+      --danger-bg: rgba(239, 68, 68, 0.16);
+      --danger-border: #ef4444;
+      --danger-text: #f87171;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.2px;
+    }
+
+    .brand p {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .status-pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+
+    .status-pill.live {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+      color: var(--safe-text);
+    }
+    .status-pill.live .dot { background: var(--safe-text); }
+
+    .status-pill.stale {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      color: var(--danger-text);
+    }
+    .status-pill.stale .dot { background: var(--danger-text); }
+
+    .status-pill.loading {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-text);
+    }
+    .status-pill.loading .dot { background: var(--warn-text); }
+
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: #465a7e; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .controls-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+
+    input, select {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+    }
+
+    .score-box {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .score-box.state-safe {
+      background: var(--safe-bg);
+      border-color: var(--safe-border);
+    }
+
+    .score-box.state-warn {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+    }
+
+    .score-box.state-danger {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+    }
+
+    .score-num {
+      font-size: 2rem;
+      font-weight: 800;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .metric {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+
+    .metric .label { font-size: 0.78rem; color: var(--muted); }
+    .metric .val { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+
+    .alerts-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .alert-item {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.9rem;
+    }
+
+    .alert-item.warn { border-color: var(--warn-border); color: var(--warn-text); }
+    .alert-item.danger { border-color: var(--danger-border); color: var(--danger-text); }
+    .alert-item.safe { border-color: var(--safe-border); color: var(--safe-text); }
+
+    .hourly-strip {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(84px, 1fr);
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .hour-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 7px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+
+    .hour-card.state-safe { border-color: var(--safe-border); }
+    .hour-card.state-warn { border-color: var(--warn-border); }
+    .hour-card.state-danger { border-color: var(--danger-border); }
+
+    .hour-card.selected {
+      box-shadow: inset 0 0 0 1px currentColor;
+      font-weight: 700;
+    }
+
+    .hour-card.selected.state-safe { background: var(--safe-bg); color: var(--safe-text); }
+    .hour-card.selected.state-warn { background: var(--warn-bg); color: var(--warn-text); }
+    .hour-card.selected.state-danger { background: var(--danger-bg); color: var(--danger-text); }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    .daily-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .day-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+
+    .day-row.state-safe { border-color: var(--safe-border); }
+    .day-row.state-warn { border-color: var(--warn-border); }
+    .day-row.state-danger { border-color: var(--danger-border); }
+
+    .notice-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 0.9rem;
+    }
+
+    .notice-box strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--warn-text);
+    }
+
+    .sources-note {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-align: center;
+      padding: 4px 0 10px;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 dark:bg-cockpit-950 text-slate-900 dark:text-slate-100 font-sans antialiased min-h-screen transition-colors duration-200 selection:bg-sky-500 selection:text-white">
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>MotoHava360</h1>
+        <p>Rüzgar, yağış ve gizli buzlanma odaklı sürüş güvenlik paneli</p>
+      </div>
+      <div class="status-bar">
+        <div id="statusBadge" class="status-pill loading">
+          <span class="dot"></span>
+          <span id="statusText">Başlatılıyor...</span>
+        </div>
+        <button id="refreshBtn" type="button" onclick="refreshWeatherData()">Yenile</button>
+      </div>
+    </header>
 
-    <!-- Bildirim / Uyarı Kutusu (alert() yerine kullanılır) -->
-    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+    <section class="card">
+      <div class="card-title">Konum ve Haritasız Yolculuk Planlayıcı</div>
+      <div class="controls-row">
+        <input id="cityInput" type="text" placeholder="Şehir veya ilçe ara (ör. Silivri, Pendik)" />
+        <button type="button" onclick="searchCityAndLoad()">Konum Bul</button>
+        <input id="originInput" type="text" placeholder="Çıkış noktası (ör. Pendik)" />
+        <input id="destInput" type="text" placeholder="Varış noktası (ör. Silivri)" />
+        <button type="button" onclick="planRoute()">Rotayı Hesapla</button>
+      </div>
+      <div id="routeSummary" class="alert-item" style="margin-top: 10px;">
+        Mevcut konumunuz için canlı sürüş analizi gösteriliyor. İsterseniz iki nokta arası tahmini süre ve varış saati rüzgar/yağış kontrolü yapabilirsiniz.
+      </div>
+    </section>
 
-    <!-- Ana Uygulama Konteyneri -->
-    <div class="max-w-4xl mx-auto px-3 sm:px-6 py-4 sm:py-6 space-y-4">
+    <section class="card">
+      <div id="scoreBox" class="score-box state-safe">
+        <div>
+          <div id="selectedTimeLabel" style="font-size: 0.85rem; color: var(--muted);">Seçili Saat</div>
+          <div id="safetyStatusLabel" style="font-size: 1.25rem; font-weight: 700;">Güvenli</div>
+        </div>
+        <div style="text-align: right;">
+          <div style="font-size: 0.8rem; color: var(--muted);">Sürüş Güvenliği Skoru</div>
+          <div id="safetyScoreValue" class="score-num">100%</div>
+        </div>
+      </div>
 
-        <!-- 1. ÜST BAR: Logo, Otomatik Konum ve Arama -->
-        <header class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-cockpit-700 rounded-2xl p-3 sm:p-4 shadow-sm">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <!-- Marka & Aktif Konum -->
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
-                            <i data-lucide="wind" class="w-5 h-5"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2">
-                                <h1 class="font-extrabold text-lg tracking-tight leading-none">MotoHava360</h1>
-                                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-600 dark:text-sky-400">CANLI</span>
-                            </div>
-                            <p id="active-location-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1">
-                                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-500"></i>
-                                <span>Konum belirleniyor...</span>
-                            </p>
-                        </div>
-                    </div>
+      <div class="metrics-grid" id="metricsGrid"></div>
+      <div class="alerts-list" id="alertsList"></div>
+    </section>
 
-                    <!-- Mobil Tema & GPS Butonları -->
-                    <div class="flex items-center gap-1.5 sm:hidden">
-                        <button id="gps-btn-mobile" title="Konumumu Bul" class="p-2.5 rounded-xl bg-slate-100 dark:bg-cockpit-800 hover:bg-slate-200 dark:hover:bg-cockpit-700 text-sky-600 dark:text-sky-400 transition">
-                            <i data-lucide="locate-fixed" class="w-4 h-4"></i>
-                        </button>
-                        <button id="theme-btn-mobile" title="Tema Değiştir" class="p-2.5 rounded-xl bg-slate-100 dark:bg-cockpit-800 hover:bg-slate-200 dark:hover:bg-cockpit-700 text-slate-600 dark:text-slate-300 transition">
-                            <i data-lucide="sun" class="w-4 h-4 dark:hidden"></i>
-                            <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
-                        </button>
-                    </div>
-                </div>
+    <section class="card">
+      <div class="card-title">24 Saatlik Akış</div>
+      <div id="hourlyStrip" class="hourly-strip"></div>
+    </section>
 
-                <!-- Arama Kutusu + Masaüstü Kontroller -->
-                <div class="flex items-center gap-2 flex-1 sm:max-w-md">
-                    <div class="relative flex-1">
-                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                        <input 
-                            type="text" 
-                            id="location-search-input" 
-                            placeholder="Konum ara (örn: Pendik, Bolu, İzmir)..." 
-                            autocomplete="off"
-                            class="w-full pl-9 pr-8 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-transparent focus:border-sky-500 focus:bg-white dark:focus:bg-cockpit-950 outline-none transition"
-                        >
-                        <button id="clear-search-btn" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1">
-                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <!-- Arama Sonuçları Açılır Listesi -->
-                        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-cockpit-800 border border-slate-200 dark:border-cockpit-700 rounded-xl shadow-xl z-40 max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-cockpit-700"></div>
-                    </div>
+    <section class="card">
+      <div class="card-title">24 Saatlik Yağış ve Rüzgar Hamlesi Grafiği</div>
+      <div id="chartWrap" class="chart-wrap"></div>
+    </section>
 
-                    <button id="gps-btn-desktop" title="Mevcut Konumumu Kullan" class="hidden sm:flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-cockpit-800 hover:bg-sky-500/10 hover:text-sky-500 text-slate-600 dark:text-slate-300 text-xs font-semibold transition shrink-0">
-                        <i data-lucide="locate-fixed" class="w-4 h-4 text-sky-500"></i>
-                        <span>Konumum</span>
-                    </button>
+    <section class="card">
+      <div class="card-title">7 Günlük Sürüş Görünümü</div>
+      <div id="dailyList" class="daily-list"></div>
+    </section>
 
-                    <button id="theme-btn-desktop" title="Tema Değiştir" class="hidden sm:flex p-2.5 rounded-xl bg-slate-100 dark:bg-cockpit-800 hover:bg-slate-200 dark:hover:bg-cockpit-700 text-slate-600 dark:text-slate-300 transition shrink-0">
-                        <i data-lucide="sun" class="w-4 h-4 dark:hidden"></i>
-                        <i data-lucide="moon" class="w-4 h-4 hidden dark:block"></i>
-                    </button>
-                </div>
-            </div>
-        </header>
+    <section class="notice-box">
+      <strong>DİKKAT</strong>
+      Hava koşulları, rüzgar hamleleri, ıslak zemin ve 3°C altındaki gizli buzlanma riski kısa sürede değişebilir. Yola çıkmadan önce yol yüzeyini, görüş mesafesini ve kendi sürüş kondisyonunuzu son karar ölçütü olarak değerlendirin.
+    </section>
 
-        <!-- 2. YOLCULUK PLANLAYICI SEKMESİ (Konumun Hemen Altında) -->
-        <section class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-cockpit-700 rounded-2xl overflow-hidden shadow-sm">
-            <!-- Sekme Başlığı (Açılır/Kapanır) -->
-            <button id="toggle-trip-btn" class="w-full px-4 py-3.5 flex items-center justify-between bg-slate-50/70 dark:bg-cockpit-800/50 hover:bg-slate-100 dark:hover:bg-cockpit-800 transition text-left">
-                <div class="flex items-center gap-2.5">
-                    <div class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center">
-                        <i data-lucide="navigation" class="w-4 h-4"></i>
-                    </div>
-                    <div>
-                        <h2 class="font-bold text-sm sm:text-base">Yolculuk Planlayıcı</h2>
-                        <p class="text-xs text-slate-500 dark:text-slate-400">Güzergah üzerindeki rüzgar, yağış ve buzlanma riskini kontrol et</p>
-                    </div>
-                </div>
-                <div class="flex items-center gap-2">
-                    <span class="text-xs font-semibold text-sky-600 dark:text-sky-400 hidden sm:inline" id="trip-toggle-label">Aç / Kapat</span>
-                    <i data-lucide="chevron-down" id="trip-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
-                </div>
-            </button>
+    <footer class="sources-note">
+      Veri kaynakları: Open-Meteo ve OSRM
+    </footer>
+  </div>
 
-            <!-- Yolculuk Formu ve Sonuç Alanı -->
-            <div id="trip-planner-body" class="p-4 border-t border-slate-200 dark:border-cockpit-700 space-y-4">
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                    <!-- Başlangıç -->
-                    <div class="sm:col-span-4 relative">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Başlangıç</label>
-                        <div class="relative">
-                            <i data-lucide="circle-dot" class="w-4 h-4 text-emerald-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input type="text" id="trip-origin-input" placeholder="Başlangıç konumu..." autocomplete="off"
-                                class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-transparent focus:border-sky-500 outline-none">
-                        </div>
-                        <div id="origin-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white dark:bg-cockpit-800 border border-slate-200 dark:border-cockpit-700 rounded-xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-cockpit-700"></div>
-                    </div>
+  <script>
+    const state = {
+      lat: 40.9167,
+      lon: 29.3667,
+      locationName: "Pendik / İstanbul",
+      hourly: [],
+      daily: [],
+      selectedHourIndex: 0,
+      lastSuccessTime: null
+    };
 
-                    <!-- Hedef -->
-                    <div class="sm:col-span-4 relative">
-                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Hedef</label>
-                        <div class="relative">
-                            <i data-lucide="map-pin" class="w-4 h-4 text-rose-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                            <input type="text" id="trip-dest-input" placeholder="Hedef konum..." autocomplete="off"
-                                class="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-transparent focus:border-sky-500 outline-none">
-                        </div>
-                        <div id="dest-dropdown" class="hidden absolute left-0 right-0 top-full mt-1 bg-white dark:bg-cockpit-800 border border-slate-200 dark:border-cockpit-700 rounded-xl shadow-xl z-30 max-h-48 overflow-y-auto divide-y divide-slate-100 dark:divide-cockpit-700"></div>
-                    </div>
+    function formatTime(date) {
+      return date.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+    }
 
-                    <!-- Çıkış Günü & Saati -->
-                    <div class="sm:col-span-4 grid grid-cols-2 gap-2">
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Çıkış Günü</label>
-                            <select id="trip-day-select" class="w-full px-2.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-transparent focus:border-sky-500 outline-none"></select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">Çıkış Saati</label>
-                            <select id="trip-hour-select" class="w-full px-2.5 py-2.5 text-sm rounded-xl bg-slate-100 dark:bg-cockpit-800 border border-transparent focus:border-sky-500 outline-none"></select>
-                        </div>
-                    </div>
-                </div>
+    function setStatus(text, type) {
+      const badge = document.getElementById("statusBadge");
+      const label = document.getElementById("statusText");
+      const btn = document.getElementById("refreshBtn");
+      badge.className = `status-pill ${type}`;
+      label.textContent = text;
+      btn.disabled = type === "loading";
+    }
 
-                <!-- Analiz Butonu -->
-                <div class="flex justify-end">
-                    <button id="analyze-trip-btn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-md shadow-sky-600/20 transition">
-                        <i data-lucide="shield-check" class="w-4 h-4"></i>
-                        <span>Güzergah Hava Durumunu Analiz Et</span>
-                    </button>
-                </div>
+    function evaluateHourSafety(h) {
+      let score = 100;
+      const warnings = [];
 
-                <!-- Yolculuk Analiz Çıktısı (Haritasız, Net Uyarı & Duraklar) -->
-                <div id="trip-result-container" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-cockpit-700">
-                    <!-- Yükleniyor Göstergesi -->
-                    <div id="trip-loading" class="hidden py-6 text-center text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-2">
-                        <i data-lucide="loader-2" class="w-5 h-5 animate-spin text-sky-500"></i>
-                        <span>Güzergah noktaları ve saatlik hava verileri hesaplanıyor...</span>
-                    </div>
+      if (h.temp <= 3) {
+        score -= 40;
+        warnings.push({ level: "danger", text: `3°C altı sıcaklık (${h.temp.toFixed(1)}°C): Gizli buzlanma ve kar/kırağı riski yüksek.` });
+      } else if (h.temp <= 7) {
+        score -= 12;
+        warnings.push({ level: "warn", text: `Serin zemin (${h.temp.toFixed(1)}°C): Sabah ve gölge kesimlerde yol tutuşuna dikkat.` });
+      }
 
-                    <!-- Dinamik Sonuç İçeriği -->
-                    <div id="trip-content" class="space-y-3"></div>
-                </div>
-            </div>
-        </section>
+      if (h.gust >= 50) {
+        score -= 35;
+        warnings.push({ level: "danger", text: `Kuvvetli rüzgar hamlesi (${Math.round(h.gust)} km/sa): Yan rüzgar savrulma riski yüksek.` });
+      } else if (h.gust >= 32) {
+        score -= 18;
+        warnings.push({ level: "warn", text: `Hissedilir rüzgar (${Math.round(h.gust)} km/sa): Viyadük, köprü ve açık yollarda dikkat.` });
+      }
 
-        <!-- 3. ANA SÜRÜŞ GÜVENLİĞİ VE ANLIK / SEÇİLİ GÜN ÖZETİ -->
-        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            
-            <!-- Sol: Sürüş Güvenliği Skoru (Yeşil / Sarı / Kırmızı) -->
-            <div id="safety-card" class="lg:col-span-5 rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between bg-emerald-500/10 border-emerald-500/30">
-                <div>
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold uppercase tracking-wider opacity-80">Sürüş Güvenliği Skoru</span>
-                        <span id="safety-badge" class="px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-emerald-500 text-white">GÜVENLİ</span>
-                    </div>
+      if (h.precip >= 2.5 || h.precipProb >= 75) {
+        score -= 25;
+        warnings.push({ level: "danger", text: `Yağış riski belirgin (${h.precip.toFixed(1)} mm · %${h.precipProb}): Islak zemin ve fren mesafesi uzar.` });
+      } else if (h.precip > 0 || h.precipProb >= 45) {
+        score -= 12;
+        warnings.push({ level: "warn", text: `Hafif yağış / çiğ ihtimali (%${h.precipProb}): İlk damlalarda asfalt kayganlaşabilir.` });
+      }
 
-                    <div class="mt-4 flex items-baseline gap-3">
-                        <span id="safety-score-value" class="text-5xl font-black tracking-tight">--%</span>
-                        <span id="safety-time-label" class="text-xs font-medium opacity-75">Şu anki koşullar</span>
-                    </div>
+      score = Math.max(5, Math.min(100, score));
 
-                    <p id="safety-headline" class="mt-2 font-bold text-base">Veriler yükleniyor...</p>
-                    <ul id="safety-reasons" class="mt-2.5 space-y-1 text-xs opacity-90"></ul>
-                </div>
+      let levelClass = "state-safe";
+      let statusText = "Güvenli";
+      if (score < 55) {
+        levelClass = "state-danger";
+        statusText = "Yüksek Risk";
+      } else if (score < 80) {
+        levelClass = "state-warn";
+        statusText = "Orta Risk";
+      }
 
-                <div class="mt-4 pt-3 border-t border-current/10 flex items-center justify-between text-xs opacity-80">
-                    <span id="selected-day-title" class="font-semibold">Bugün</span>
-                    <span id="elevation-info">Rakım: -- m</span>
-                </div>
-            </div>
+      if (warnings.length === 0) {
+        warnings.push({ level: "safe", text: "Belirgin meteorolojik sürüş engeli görünmüyor; standart takip mesafesini koruyun." });
+      }
 
-            <!-- Sağ: Temel Meteoroloji Kartları (Rüzgar, Atılım, Sıcaklık, Yağış) -->
-            <div class="lg:col-span-7 bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-cockpit-700 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
-                <!-- Üst: Hava Durumu Özeti & Gerçek / Hissedilen Sıcaklık -->
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-cockpit-800">
-                    <div class="flex items-center gap-3.5">
-                        <div id="current-weather-icon" class="w-14 h-14 rounded-2xl bg-sky-500/10 text-sky-500 flex items-center justify-center">
-                            <i data-lucide="sun" class="w-8 h-8"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-baseline gap-2">
-                                <span id="current-temp" class="text-3xl sm:text-4xl font-extrabold">--°</span>
-                                <span class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hissedilen: <strong id="current-apparent" class="text-slate-800 dark:text-slate-200">--°</strong></span>
-                            </div>
-                            <p id="current-condition-text" class="text-sm font-medium text-slate-600 dark:text-slate-300 mt-0.5">--</p>
-                        </div>
-                    </div>
+      return { score, levelClass, statusText, warnings };
+    }
 
-                    <!-- Rüzgar Yön Pusulası -->
-                    <div class="flex flex-col items-center bg-slate-100 dark:bg-cockpit-800 px-3 py-2 rounded-xl">
-                        <div class="w-8 h-8 rounded-full border border-slate-300 dark:border-cockpit-600 flex items-center justify-center relative">
-                            <i data-lucide="arrow-up" id="wind-direction-arrow" class="w-4 h-4 text-sky-500 transition-transform duration-300"></i>
-                        </div>
-                        <span id="wind-direction-text" class="text-[11px] font-bold mt-1 text-slate-600 dark:text-slate-300">--</span>
-                    </div>
-                </div>
+    async function fetchForecastData() {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${state.lat}&longitude=${state.lon}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_gusts_10m_max&timezone=auto&forecast_days=7`;
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("Hava verisi alınamadı");
+      const data = await res.json();
 
-                <!-- Alt: 4 Kritik Motorcu Metriği -->
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-4">
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-cockpit-800/70">
-                        <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs">
-                            <i data-lucide="wind" class="w-3.5 h-3.5 text-sky-500"></i>
-                            <span>Rüzgar</span>
-                        </div>
-                        <p id="metric-wind" class="text-lg font-extrabold mt-1">-- <span class="text-xs font-normal">km/s</span></p>
-                    </div>
+      const nowIso = new Date().toISOString().slice(0, 13);
+      let startIdx = data.hourly.time.findIndex(t => t.slice(0, 13) >= nowIso);
+      if (startIdx < 0) startIdx = 0;
 
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-cockpit-800/70">
-                        <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs">
-                            <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
-                            <span>Atılım (Hamle)</span>
-                        </div>
-                        <p id="metric-gust" class="text-lg font-extrabold mt-1">-- <span class="text-xs font-normal">km/s</span></p>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-cockpit-800/70">
-                        <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs">
-                            <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-indigo-500"></i>
-                            <span>Yağış</span>
-                        </div>
-                        <p id="metric-precip" class="text-lg font-extrabold mt-1">-- <span class="text-xs font-normal">mm</span></p>
-                    </div>
-
-                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-cockpit-800/70">
-                        <div class="flex items-center gap-1.5 text-slate-500 dark:text-slate-400 text-xs">
-                            <i data-lucide="eye" class="w-3.5 h-3.5 text-emerald-500"></i>
-                            <span>Görüş</span>
-                        </div>
-                        <p id="metric-visibility" class="text-lg font-extrabold mt-1">-- <span class="text-xs font-normal">km</span></p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 4. SAATLİK AKIŞ (Seçili Günün 24 Saati) -->
-        <section class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-cockpit-700 rounded-2xl p-4 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="clock" class="w-4 h-4 text-sky-500"></i>
-                    <h3 class="font-bold text-sm sm:text-base">Saatlik Hava & Rüzgar Akışı</h3>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Detay için saate dokunun</span>
-            </div>
-
-            <!-- Yatay Kaydırılabilir Saat Kartları -->
-            <div id="hourly-scroll-container" class="flex gap-2.5 overflow-x-auto pb-2 no-scrollbar">
-                <!-- JS ile doldurulacak -->
-            </div>
-
-            <!-- 24 Saatlik Yağış & Rüzgar Grafiği -->
-            <div class="mt-4 pt-3.5 border-t border-slate-100 dark:border-cockpit-800">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <span class="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>
-                            24 Saatlik Yağış & Rüzgar Grafiği
-                        </span>
-                        <div class="flex items-center gap-2.5 text-[11px] text-slate-500 dark:text-slate-400">
-                            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-sm bg-emerald-500 inline-block"></span>Yağış (%)</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-500 inline-block"></span>Atılım (km/s)</span>
-                            <span class="flex items-center gap-1"><span class="w-2.5 h-0.5 border-t border-dashed border-rose-400 inline-block"></span>Rüzgar</span>
-                        </div>
-                    </div>
-                    <span id="rain-chart-summary" class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
-                        Günlük maks: %0 • 0.0 mm • Rüzgar: 0 km/s
-                    </span>
-                </div>
-                <div class="relative w-full overflow-x-auto no-scrollbar">
-                    <div id="rain-chart-container" class="min-w-[540px] w-full"></div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 5. 7 GÜNLÜK HAFTALIK TAHMİN (Tıklanabilir) -->
-        <section class="bg-white dark:bg-cockpit-900 border border-slate-200 dark:border-cockpit-700 rounded-2xl p-4 shadow-sm">
-            <div class="flex items-center justify-between mb-3">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="calendar" class="w-4 h-4 text-sky-500"></i>
-                    <h3 class="font-bold text-sm sm:text-base">7 Günlük Tahmin</h3>
-                </div>
-                <span class="text-xs text-slate-500 dark:text-slate-400">Saatlik verisi için güne tıklayın</span>
-            </div>
-
-            <div id="daily-forecast-list" class="divide-y divide-slate-100 dark:divide-cockpit-800">
-                <!-- JS ile doldurulacak -->
-            </div>
-        </section>
-
-        <!-- 6. DİKKAT UYARI NOTU -->
-        <footer class="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-4 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-3">
-            <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-500 shrink-0 mt-0.5"></i>
-            <div>
-                <p class="font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-0.5">DİKKAT</p>
-                <p class="leading-relaxed opacity-90">
-                    Tarayıcı üzerinden açık meteoroloji servislerinden alınan hava ve rüzgar verileri anlık yol koşullarının yerine geçmez; özellikle köprü, viyadük, dağ geçidi ve ıslak/soğuk asfaltta hız ve rüzgar payını kendi gözleminizle doğrulayın.
-                </p>
-            </div>
-        </footer>
-
-    </div>
-
-    <script>
-        // ==========================================
-        // 1. DURUM YÖNETİMİ (STATE) & SABİTLER
-        // ==========================================
-        const appState = {
-            location: {
-                name: 'İstanbul, Pendik',
-                lat: 40.8794,
-                lon: 29.2581
-            },
-            weatherData: null,
-            selectedDayIndex: 0,
-            selectedHourIndex: null,
-            tripOrigin: null,
-            tripDest: null
+      state.hourly = data.hourly.time.slice(startIdx, startIdx + 24).map((t, i) => {
+        const idx = startIdx + i;
+        return {
+          time: t,
+          temp: data.hourly.temperature_2m[idx],
+          precipProb: data.hourly.precipitation_probability[idx] ?? 0,
+          precip: data.hourly.precipitation[idx] ?? 0,
+          wind: data.hourly.wind_speed_10m[idx] ?? 0,
+          gust: data.hourly.wind_gusts_10m[idx] ?? 0
         };
+      });
 
-        // Türkçe Gün ve Ay İsimleri
-        const TR_DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-        const TR_MONTHS = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+      state.daily = data.daily.time.map((d, i) => {
+        const minT = data.daily.temperature_2m_min[i];
+        const maxT = data.daily.temperature_2m_max[i];
+        const pSum = data.daily.precipitation_sum[i] ?? 0;
+        const gMax = data.daily.wind_gusts_10m_max[i] ?? 0;
+        const evalDay = evaluateHourSafety({ temp: minT, precip: pSum, precipProb: pSum > 0 ? 70 : 15, gust: gMax });
+        return { date: d, minT, maxT, pSum, gMax, ...evalDay };
+      });
 
-        // ==========================================
-        // 2. YARDIMCI FONKSİYONLAR (HAVA KODLARI, RÜZGAR, SKOR)
-        // ==========================================
-        function showToast(message, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            const colors = type === 'error'
-                ? 'bg-rose-600 text-white'
-                : type === 'warning'
-                ? 'bg-amber-500 text-slate-950'
-                : 'bg-slate-800 text-white dark:bg-cockpit-700';
+      state.selectedHourIndex = 0;
+      renderAll();
+    }
 
-            toast.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center justify-between gap-2 pointer-events-auto transition-all duration-300`;
-            toast.innerHTML = `<span>${message}</span>`;
-            container.appendChild(toast);
+    function renderAll() {
+      const currentHour = state.hourly[state.selectedHourIndex];
+      if (!currentHour) return;
+      const evalRes = evaluateHourSafety(currentHour);
 
-            setTimeout(() => {
-                toast.style.opacity = '0';
-                setTimeout(() => toast.remove(), 300);
-            }, 3500);
+      const scoreBox = document.getElementById("scoreBox");
+      scoreBox.className = `score-box ${evalRes.levelClass}`;
+
+      const dt = new Date(currentHour.time);
+      const hourStr = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("selectedTimeLabel").textContent = `${state.locationName} · ${hourStr}`;
+      document.getElementById("safetyStatusLabel").textContent = evalRes.statusText;
+      document.getElementById("safetyScoreValue").textContent = `${evalRes.score}%`;
+
+      document.getElementById("metricsGrid").innerHTML = `
+        <div class="metric"><div class="label">Sıcaklık</div><div class="val">${currentHour.temp.toFixed(1)} °C</div></div>
+        <div class="metric"><div class="label">Rüzgar Hamlesi</div><div class="val">${Math.round(currentHour.gust)} km/sa</div></div>
+        <div class="metric"><div class="label">Yağış / İhtimal</div><div class="val">${currentHour.precip.toFixed(1)} mm · %${currentHour.precipProb}</div></div>
+        <div class="metric"><div class="label">Ortalama Rüzgar</div><div class="val">${Math.round(currentHour.wind)} km/sa</div></div>
+      `;
+
+      document.getElementById("alertsList").innerHTML = evalRes.warnings
+        .map(w => `<div class="alert-item ${w.level}">${w.text}</div>`)
+        .join("");
+
+      renderHourlyStrip();
+      renderRainAndWindChart();
+      renderDailyList();
+    }
+
+    function renderHourlyStrip() {
+      const strip = document.getElementById("hourlyStrip");
+      strip.innerHTML = state.hourly.map((h, i) => {
+        const ev = evaluateHourSafety(h);
+        const dt = new Date(h.time);
+        const label = dt.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+        const selectedClass = i === state.selectedHourIndex ? "selected" : "";
+        return `
+          <div class="hour-card ${ev.levelClass} ${selectedClass}" onclick="selectHour(${i})">
+            <div>${label}</div>
+            <div style="margin-top:4px;">${h.temp.toFixed(0)}°C</div>
+            <div style="font-size:0.75rem; opacity:0.9;">${Math.round(h.gust)} km/sa</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectHour(index) {
+      state.selectedHourIndex = index;
+      renderAll();
+    }
+
+    function renderRainAndWindChart() {
+      const hours = state.hourly;
+      if (!hours || !hours.length) return;
+
+      const barWidth = 22;
+      const gap = 10;
+      const chartWidth = Math.max(520, hours.length * (barWidth + gap) + 40);
+      const chartHeight = 170;
+      const topPad = 20;
+      const plotHeight = 115;
+
+      const maxGust = Math.max(40, ...hours.map(h => h.gust || 0));
+      const maxPrecip = Math.max(5, ...hours.map(h => h.precip || 0));
+
+      let svgContent = "";
+
+      hours.forEach((h, i) => {
+        const x = 24 + i * (barWidth + gap);
+        const pVal = h.precip || 0;
+        const barH = Math.round((pVal / maxPrecip) * (plotHeight * 0.65));
+        const barY = topPad + plotHeight - barH;
+        const ev = evaluateHourSafety(h);
+
+        let strokeColor = "#22c55e";
+        if (ev.levelClass === "state-warn") strokeColor = "#eab308";
+        if (ev.levelClass === "state-danger") strokeColor = "#ef4444";
+
+        if (i === state.selectedHourIndex) {
+          svgContent += `<rect x="${x - 3}" y="${topPad - 4}" width="${barWidth + 6}" height="${plotHeight + 8}" rx="6" fill="none" stroke="${strokeColor}" stroke-width="2" />`;
         }
 
-        // WMO Hava Durumu Kodlarını Türkçe ve İkona Çevir
-        function decodeWMO(code, isDay = 1) {
-            if (code === 0) return { text: 'Açık / Güneşli', icon: isDay ? 'sun' : 'moon', severe: false, snow: false, rain: false };
-            if (code === 1 || code === 2) return { text: 'Az Bulutlu', icon: isDay ? 'cloud-sun' : 'cloud-moon', severe: false, snow: false, rain: false };
-            if (code === 3) return { text: 'Çok Bulutlu', icon: 'cloud', severe: false, snow: false, rain: false };
-            if (code === 45 || code === 48) return { text: 'Sisli / Puslu', icon: 'cloud-fog', severe: true, snow: false, rain: false };
-            if (code >= 51 && code <= 57) return { text: 'Çiseleyen Yağmur', icon: 'cloud-drizzle', severe: false, snow: false, rain: true };
-            if (code >= 61 && code <= 65) return { text: code === 65 ? 'Şiddetli Yağmur' : 'Yağmurlu', icon: 'cloud-rain', severe: code === 65, snow: false, rain: true };
-            if (code === 66 || code === 67) return { text: 'Donan Yağmur (Buzlanma)', icon: 'cloud-hail', severe: true, snow: true, rain: true };
-            if (code >= 71 && code <= 77) return { text: code === 75 ? 'Yoğun Kar Yağışı' : 'Kar Yağışlı', icon: 'snowflake', severe: true, snow: true, rain: false };
-            if (code >= 80 && code <= 82) return { text: 'Sağanak Yağış', icon: 'cloud-rain-wind', severe: true, snow: false, rain: true };
-            if (code === 85 || code === 86) return { text: 'Kar Sağanağı / Tipi', icon: 'snowflake', severe: true, snow: true, rain: false };
-            if (code >= 95) return { text: 'Gök Gürültülü Fırtına', icon: 'cloud-lightning', severe: true, snow: false, rain: true };
-            return { text: 'Parçalı Bulutlu', icon: 'cloud', severe: false, snow: false, rain: false };
+        if (barH > 0) {
+          svgContent += `<rect x="${x}" y="${barY}" width="${barWidth}" height="${barH}" rx="3" fill="#22c55e" opacity="0.65" />`;
         }
 
-        // Rüzgar Açısını Yön Metnine Çevir
-        function getWindDirectionText(deg) {
-            const dirs = ['K', 'KKD', 'KD', 'DKD', 'D', 'DGD', 'GD', 'GGD', 'G', 'GGB', 'GB', 'BGB', 'B', 'BKB', 'KB', 'KKB'];
-            const idx = Math.round(((deg %= 360) < 0 ? deg + 360 : deg) / 22.5) % 16;
-            return `${dirs[idx]} (${Math.round(deg)}°)`;
+        const timeLabel = new Date(h.time).toLocaleTimeString("tr-TR", { hour: "2-digit" });
+        if (i % 2 === 0) {
+          svgContent += `<text x="${x + barWidth / 2}" y="${chartHeight - 10}" fill="#9aa7bc" font-size="10" text-anchor="middle">${timeLabel}</text>`;
         }
-
-        // Sürüş Yönüne Göre Rüzgar Açısı Analizi (Yan Rüzgar / Kafa Rüzgarı)
-        function analyzeWindAngle(bearingDeg, windFromDeg) {
-            // Rüzgarın estiği yön ile gidiş yönü arasındaki açı farkı
-            let diff = Math.abs(((windFromDeg - bearingDeg + 540) % 360) - 180);
-            if (diff <= 45) return 'Kafa Rüzgarı';
-            if (diff >= 135) return 'Arka Rüzgar';
-            // Sağdan mı soldan mı?
-            let rel = (windFromDeg - bearingDeg + 360) % 360;
-            return rel > 0 && rel < 180 ? 'Sağdan Yan Rüzgar' : 'Soldan Yan Rüzgar';
-        }
-
-        // Motorcu Sürüş Güvenlik Skoru Algoritması (0 - 100)
-        function calculateSafetyScore({ windSpeed, windGust, precip, precipProb, temp, weatherCode, visibility }) {
-            let score = 100;
-            const reasons = [];
-            const wmo = decodeWMO(weatherCode);
-
-            // 1. Rüzgar Atılımı (Gust) - En kritik motosiklet riski
-            if (windGust >= 55) {
-                score -= 55;
-                reasons.push(`Çok tehlikeli rüzgar atılımı (${Math.round(windGust)} km/s)`);
-            } else if (windGust >= 45) {
-                score -= 35;
-                reasons.push(`Yüksek yan rüzgar atılım riski (${Math.round(windGust)} km/s)`);
-            } else if (windGust >= 32) {
-                score -= 15;
-                reasons.push(`Orta şiddette rüzgar hamlesi (${Math.round(windGust)} km/s)`);
-            }
-
-            // 2. Ortalama Rüzgar Hızı
-            if (windSpeed >= 40) {
-                score -= 20;
-            } else if (windSpeed >= 28) {
-                score -= 8;
-            }
-
-            // 3. Sıcaklık & Gizli Buzlanma (Black Ice)
-            if (temp <= 0) {
-                score -= 50;
-                reasons.push(`Donma noktası ve buzlanma tehlikesi (${Math.round(temp)}°C)`);
-            } else if (temp <= 3) {
-                score -= 28;
-                reasons.push(`Gizli buzlanma riski (3°C ve altı: ${Math.round(temp)}°C)`);
-            } else if (temp <= 6) {
-                score -= 8;
-                reasons.push(`Soğuk asfalt — lastik tutuşu düşük (${Math.round(temp)}°C)`);
-            }
-
-            // 4. Kar, Donan Yağmur ve Yağış
-            if (wmo.snow || weatherCode === 66 || weatherCode === 67) {
-                score -= 60;
-                reasons.push(`${wmo.text} — sürüş önerilmez`);
-            } else if (precip >= 3 || weatherCode === 65 || weatherCode >= 80) {
-                score -= 38;
-                reasons.push(`Şiddetli yağış ve kaygan zemin (${precip.toFixed(1)} mm)`);
-            } else if (precip > 0.1 || wmo.rain || (precipProb && precipProb >= 60)) {
-                score -= 20;
-                reasons.push(`Islak zemin / yağış riski`);
-            }
-
-            // 5. Görüş Mesafesi / Sis
-            if ((visibility !== undefined && visibility < 1000) || weatherCode === 45 || weatherCode === 48) {
-                score -= 35;
-                reasons.push('Düşük görüş mesafesi / sis');
-            } else if (visibility !== undefined && visibility < 4000) {
-                score -= 12;
-                reasons.push('Puslu görüş');
-            }
-
-            score = Math.max(0, Math.min(100, Math.round(score)));
-
-            if (reasons.length === 0) {
-                reasons.push('Rüzgar, sıcaklık ve zemin koşulları sürüşe uygun');
-            }
-
-            let level = 'safe'; // green
-            let label = 'GÜVENLİ';
-            let headline = 'Sürüş Koşulları İdeal';
-
-            if (score < 50) {
-                level = 'danger';
-                label = 'YÜKSEK RİSK';
-                headline = 'Dikkat! Tehlikeli Sürüş Koşulları';
-            } else if (score < 80) {
-                level = 'caution';
-                label = 'ORTA RİSK';
-                headline = 'Dikkatli ve Kontrollü Sürüş Önerilir';
-            }
-
-            return { score, level, label, headline, reasons };
-        }
-
-        // ==========================================
-        // 3. METEOROLOJİ & KONUM API ÇAĞRILARI
-        // ==========================================
-        async function fetchWeatherForCoords(lat, lon) {
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,is_day&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max&timezone=auto&forecast_days=7`;
-
-            const response = await fetch(url);
-            if (!response.ok) throw new Error('Meteoroloji verisi alınamadı');
-            return await response.json();
-        }
-
-        async function searchLocationsAPI(query) {
-            if (!query || query.trim().length < 2) return [];
-            const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query.trim())}&count=6&language=tr&format=json`;
-            const res = await fetch(url);
-            if (!res.ok) return [];
-            const data = await res.json();
-            return data.results || [];
-        }
-
-        // Ana Konumu Yükle ve Ekranı Güncelle
-        async function loadMainLocation(name, lat, lon) {
-            try {
-                appState.location = { name, lat, lon };
-                document.getElementById('active-location-subtitle').innerHTML = `
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-sky-500"></i>
-                    <span>${name}</span>
-                `;
-                lucide.createIcons();
-
-                // Yolculuk başlangıcı boşsa otomatik mevcut konumu doldur
-                if (!appState.tripOrigin) {
-                    appState.tripOrigin = { name, lat, lon };
-                    document.getElementById('trip-origin-input').value = name;
-                }
-
-                const data = await fetchWeatherForCoords(lat, lon);
-                appState.weatherData = data;
-                appState.selectedDayIndex = 0;
-
-                // Şu anki saati bul
-                const currentHour = new Date().getHours();
-                appState.selectedHourIndex = currentHour;
-
-                renderAllWeatherUI();
-            } catch (err) {
-                console.error(err);
-                showToast('Hava durumu verileri alınırken bağlantı hatası oluştu.', 'error');
-            }
-        }
-
-        // Tarayıcı GPS Konumu
-        function detectUserLocation(silent = false) {
-            if (!navigator.geolocation) {
-                if (!silent) showToast('Tarayıcınız konum servisini desteklemiyor.', 'warning');
-                loadMainLocation(appState.location.name, appState.location.lat, appState.location.lon);
-                return;
-            }
-
-            navigator.geolocation.getCurrentPosition(
-                async (pos) => {
-                    const lat = pos.coords.latitude;
-                    const lon = pos.coords.longitude;
-                    let placeName = `Mevcut Konum (${lat.toFixed(2)}, ${lon.toFixed(2)})`;
-
-                    try {
-                        // Ters coğrafi kodlama (BigDataCloud ücretsiz CORS açık uç noktası)
-                        const revRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`);
-                        if (revRes.ok) {
-                            const rev = await revRes.json();
-                            const city = rev.principalSubdivision || rev.city || '';
-                            const district = rev.locality || '';
-                            if (city || district) {
-                                placeName = district && city && district !== city ? `${city}, ${district}` : (city || district);
-                            }
-                        }
-                    } catch (_) {}
-
-                    loadMainLocation(placeName, lat, lon);
-                    if (!silent) showToast('Konumunuz güncellendi.');
-                },
-                () => {
-                    if (!silent) showToast('Konum izni alınamadı, varsayılan konum gösteriliyor.', 'warning');
-                    loadMainLocation(appState.location.name, appState.location.lat, appState.location.lon);
-                },
-                { timeout: 6000 }
-            );
-        }
-
-        // ==========================================
-        // 4. ARAYÜZ ÇİZİM FONKSİYONLARI
-        // ==========================================
-        function renderAllWeatherUI() {
-            if (!appState.weatherData) return;
-            renderCurrentOrSelectedSlot();
-            renderHourlyStrip();
-            renderRainAndWindChart();
-            renderDailyList();
-            lucide.createIcons();
-        }
-
-        function renderCurrentOrSelectedSlot() {
-            const data = appState.weatherData;
-            const dayIdx = appState.selectedDayIndex;
-            const hourIdx = appState.selectedHourIndex !== null ? appState.selectedHourIndex : new Date().getHours();
-            const flatIdx = dayIdx * 24 + hourIdx;
-
-            const h = data.hourly;
-            const temp = h.temperature_2m[flatIdx];
-            const apparent = h.apparent_temperature[flatIdx];
-            const windSpeed = h.wind_speed_10m[flatIdx];
-            const windGust = h.wind_gusts_10m[flatIdx];
-            const windDir = h.wind_direction_10m[flatIdx];
-            const precip = h.precipitation[flatIdx];
-            const precipProb = h.precipitation_probability[flatIdx];
-            const visibility = h.visibility ? h.visibility[flatIdx] : 10000;
-            const wCode = h.weather_code[flatIdx];
-            const isDay = h.is_day ? h.is_day[flatIdx] : 1;
-
-            const wmo = decodeWMO(wCode, isDay);
-            const safety = calculateSafetyScore({
-                windSpeed,
-                windGust,
-                precip,
-                precipProb,
-                temp,
-                weatherCode: wCode,
-                visibility
-            });
-
-            // Güvenlik Kartını Güncelle
-            const safetyCard = document.getElementById('safety-card');
-            const safetyBadge = document.getElementById('safety-badge');
-
-            safetyCard.className = 'lg:col-span-5 rounded-2xl p-5 border transition-all duration-300 flex flex-col justify-between ';
-            if (safety.level === 'safe') {
-                safetyCard.className += 'bg-emerald-500/10 border-emerald-500/35 text-emerald-950 dark:text-emerald-100';
-                safetyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-emerald-500 text-white';
-            } else if (safety.level === 'caution') {
-                safetyCard.className += 'bg-amber-500/15 border-amber-500/40 text-amber-950 dark:text-amber-100';
-                safetyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-amber-500 text-slate-950';
-            } else {
-                safetyCard.className += 'bg-rose-500/15 border-rose-500/45 text-rose-950 dark:text-rose-100';
-                safetyBadge.className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold uppercase tracking-wide bg-rose-600 text-white';
-            }
-
-            safetyBadge.textContent = safety.label;
-            document.getElementById('safety-score-value').textContent = `%${safety.score}`;
-            document.getElementById('safety-headline').textContent = safety.headline;
-
-            const dateStr = data.daily.time[dayIdx];
-            const dObj = new Date(dateStr + 'T00:00:00');
-            const dayName = dayIdx === 0 ? 'Bugün' : dayIdx === 1 ? 'Yarın' : `${dObj.getDate()} ${TR_MONTHS[dObj.getMonth()]} ${TR_DAYS[dObj.getDay()]}`;
-            const hourStr = String(hourIdx).padStart(2, '0') + ':00';
-
-            document.getElementById('safety-time-label').textContent = `${dayName}, Saat ${hourStr}`;
-            document.getElementById('selected-day-title').textContent = `${dayName} (${hourStr})`;
-            document.getElementById('elevation-info').textContent = `Rakım: ${Math.round(data.elevation || 0)} m`;
-
-            const reasonsEl = document.getElementById('safety-reasons');
-            reasonsEl.innerHTML = safety.reasons.map(r => `<li class="flex items-start gap-1.5"><span>•</span><span>${r}</span></li>`).join('');
-
-            // Sağ Kart Metrikleri
-            document.getElementById('current-weather-icon').innerHTML = `<i data-lucide="${wmo.icon}" class="w-8 h-8"></i>`;
-            document.getElementById('current-temp').textContent = `${Math.round(temp)}°`;
-            document.getElementById('current-apparent').textContent = `${Math.round(apparent)}°`;
-            document.getElementById('current-condition-text').textContent = wmo.text;
-
-            // Rüzgar Yön Oku (meteorolojik derece rüzgarın geldiği yönü gösterir, ok estiği yönü göstermesi için +180)
-            const arrow = document.getElementById('wind-direction-arrow');
-            arrow.style.transform = `rotate(${(windDir + 180) % 360}deg)`;
-            document.getElementById('wind-direction-text').textContent = getWindDirectionText(windDir);
-
-            document.getElementById('metric-wind').innerHTML = `${Math.round(windSpeed)} <span class="text-xs font-normal">km/s</span>`;
-            document.getElementById('metric-gust').innerHTML = `${Math.round(windGust)} <span class="text-xs font-normal">km/s</span>`;
-            document.getElementById('metric-precip').innerHTML = `${precip.toFixed(1)} <span class="text-xs font-normal">mm</span>`;
-            document.getElementById('metric-visibility').innerHTML = `${(visibility / 1000).toFixed(1)} <span class="text-xs font-normal">km</span>`;
-        }
-
-        // Saatlik Yatay Kartlar
-        function renderHourlyStrip() {
-            const container = document.getElementById('hourly-scroll-container');
-            const h = appState.weatherData.hourly;
-            const dayIdx = appState.selectedDayIndex;
-            const activeHour = appState.selectedHourIndex;
-            let html = '';
-
-            for (let hr = 0; hr < 24; hr++) {
-                const idx = dayIdx * 24 + hr;
-                const temp = Math.round(h.temperature_2m[idx]);
-                const wind = Math.round(h.wind_speed_10m[idx]);
-                const gust = Math.round(h.wind_gusts_10m[idx]);
-                const dir = h.wind_direction_10m[idx];
-                const precip = h.precipitation[idx];
-                const prob = h.precipitation_probability[idx] || 0;
-                const wCode = h.weather_code[idx];
-                const isDay = h.is_day ? h.is_day[idx] : 1;
-
-                const wmo = decodeWMO(wCode, isDay);
-                const safety = calculateSafetyScore({
-                    windSpeed: wind,
-                    windGust: gust,
-                    precip,
-                    precipProb: prob,
-                    temp,
-                    weatherCode: wCode,
-                    visibility: h.visibility ? h.visibility[idx] : 10000
-                });
-
-                const isSelected = hr === activeHour;
-                const dotColor = safety.level === 'safe' ? 'bg-emerald-500' : safety.level === 'caution' ? 'bg-amber-500' : 'bg-rose-500';
-                const cardBorder = isSelected
-                    ? (safety.level === 'safe'
-                        ? 'border-emerald-500 bg-emerald-500/15 ring-1 ring-emerald-500/40'
-                        : safety.level === 'caution'
-                        ? 'border-amber-500 bg-amber-500/15 ring-1 ring-amber-500/40'
-                        : 'border-rose-500 bg-rose-500/15 ring-1 ring-rose-500/40')
-                    : 'border-slate-200 dark:border-cockpit-700 bg-slate-50/70 dark:bg-cockpit-800/50 hover:border-slate-300 dark:hover:border-cockpit-600';
-                const hourTextClass = isSelected
-                    ? (safety.level === 'safe' ? 'text-emerald-500' : safety.level === 'caution' ? 'text-amber-500' : 'text-rose-500')
-                    : 'text-slate-500 dark:text-slate-400';
-
-                html += `
-                    <button onclick="selectHour(${hr})" class="shrink-0 w-20 p-2.5 rounded-xl border ${cardBorder} flex flex-col items-center gap-1.5 transition text-center">
-                        <div class="flex items-center justify-between w-full">
-                            <span class="text-[11px] font-bold ${hourTextClass}">${String(hr).padStart(2, '0')}:00</span>
-                            <span class="w-2 h-2 rounded-full ${dotColor}"></span>
-                        </div>
-                        <i data-lucide="${wmo.icon}" class="w-5 h-5 text-sky-500 my-0.5"></i>
-                        <span class="text-sm font-extrabold">${temp}°</span>
-                        <div class="flex items-center gap-1 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
-                            <i data-lucide="arrow-up" style="transform: rotate(${(dir + 180) % 360}deg)" class="w-3 h-3 text-sky-500"></i>
-                            <span>${wind}/${gust}</span>
-                        </div>
-                        <span class="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">%${prob}</span>
-                    </button>
-                `;
-            }
-
-            container.innerHTML = html;
-        }
-
-        function selectHour(hr) {
-            appState.selectedHourIndex = hr;
-            renderCurrentOrSelectedSlot();
-            renderHourlyStrip();
-            renderRainAndWindChart();
-            lucide.createIcons();
-        }
-
-        // 24 Saatlik Yağış (Yeşil Sütun) & Rüzgar/Atılım (Kırmızı Çizgi) Grafiği
-        function renderRainAndWindChart() {
-            const container = document.getElementById('rain-chart-container');
-            const summaryEl = document.getElementById('rain-chart-summary');
-            const h = appState.weatherData.hourly;
-            const dayIdx = appState.selectedDayIndex;
-            const selectedHr = appState.selectedHourIndex !== null ? appState.selectedHourIndex : new Date().getHours();
-
-            const hours = [];
-            for (let hr = 0; hr < 24; hr++) {
-                const idx = dayIdx * 24 + hr;
-                const prob = h.precipitation_probability[idx] || 0;
-                const mm = h.precipitation[idx] || 0;
-                const wind = Math.round(h.wind_speed_10m[idx] || 0);
-                const gust = Math.round(h.wind_gusts_10m[idx] || 0);
-                const safety = calculateSafetyScore({
-                    windSpeed: wind,
-                    windGust: gust,
-                    precip: mm,
-                    precipProb: prob,
-                    temp: h.temperature_2m[idx],
-                    weatherCode: h.weather_code[idx],
-                    visibility: h.visibility ? h.visibility[idx] : 10000
-                });
-                hours.push({
-                    hr,
-                    prob,
-                    mm,
-                    wind,
-                    gust,
-                    level: safety.level
-                });
-            }
-
-            const selData = hours[selectedHr] || hours[0];
-            const maxProb = Math.max(...hours.map(item => item.prob));
-            const totalMm = hours.reduce((acc, item) => acc + item.mm, 0);
-            const maxMm = Math.max(2, ...hours.map(item => item.mm));
-            const maxGust = Math.max(50, ...hours.map(item => item.gust));
-
-            summaryEl.textContent = `Saat ${String(selectedHr).padStart(2, '0')}:00 → Yağış: %${selData.prob} (${selData.mm.toFixed(1)} mm) • Rüzgar: ${selData.wind} km/s • Atılım: ${selData.gust} km/s (Gün maks: %${maxProb} / ${totalMm.toFixed(1)} mm)`;
-
-            const barWidth = 18;
-            const gap = 8;
-            const chartWidth = 16 + 24 * barWidth + 23 * gap;
-            const chartHeight = 148;
-            const topPad = 24;
-            const bottomPad = 22;
-            const plotHeight = chartHeight - topPad - bottomPad;
-
-            let svgContent = '';
-
-            // Yatay kılavuz çizgileri
-            [0.25, 0.5, 0.75, 1].forEach(ratio => {
-                const y = topPad + plotHeight * (1 - ratio);
-                svgContent += `<line x1="6" y1="${y}" x2="${chartWidth - 6}" y2="${y}" stroke="rgba(148, 163, 184, 0.14)" stroke-dasharray="3 3" />`;
-            });
-
-            // Seçili saat vurgusu (O saatin kendi güvenlik durumu renginde: yeşil / sarı / kırmızı)
-            const selX = 8 + selectedHr * (barWidth + gap) - 3;
-            const selFill = selData.level === 'safe'
-                ? 'rgba(16, 185, 129, 0.14)'
-                : selData.level === 'caution'
-                ? 'rgba(245, 158, 11, 0.14)'
-                : 'rgba(244, 63, 94, 0.14)';
-            const selStroke = selData.level === 'safe'
-                ? 'rgba(16, 185, 129, 0.55)'
-                : selData.level === 'caution'
-                ? 'rgba(245, 158, 11, 0.55)'
-                : 'rgba(244, 63, 94, 0.55)';
-            svgContent += `<rect x="${selX}" y="4" width="${barWidth + 6}" height="${chartHeight - 6}" rx="6" fill="${selFill}" stroke="${selStroke}" stroke-width="1.2" />`;
-
-            // 1. Katman: Yeşil Yağış İhtimali Sütunları
-            hours.forEach((item, i) => {
-                const x = 8 + i * (barWidth + gap);
-                const barH = Math.max(3, (item.prob / 100) * plotHeight);
-                const y = topPad + plotHeight - barH;
-                const fill = item.prob > 0 ? 'rgba(16, 185, 129, 0.35)' : 'rgba(16, 185, 129, 0.12)';
-                svgContent += `<rect x="${x}" y="${y}" width="${barWidth}" height="${barH}" rx="4" fill="${fill}" class="cursor-pointer" onclick="selectHour(${item.hr})" />`;
-            });
-
-            // 2. Katman: Mavi Yağış Miktarı (mm) Çizgisi
-            const mmPoints = hours.map((item, i) => {
-                const cx = 8 + i * (barWidth + gap) + barWidth / 2;
-                const cy = topPad + plotHeight - (item.mm / maxMm) * plotHeight;
-                return `${cx},${cy}`;
-            }).join(' ');
-            svgContent += `<polyline fill="none" stroke="#38bdf8" stroke-width="1.8" points="${mmPoints}" />`;
-
-            // 3. Katman: Kesikli Kırmızı Ortalama Rüzgar Hızı Çizgisi
-            const windPoints = hours.map((item, i) => {
-                const cx = 8 + i * (barWidth + gap) + barWidth / 2;
-                const cy = topPad + plotHeight - (item.wind / maxGust) * plotHeight;
-                return `${cx},${cy}`;
-            }).join(' ');
-            svgContent += `<polyline fill="none" stroke="#fb7185" stroke-width="1.6" stroke-dasharray="4 3" points="${windPoints}" />`;
-
-            // 4. Katman: Sürekli Kırmızı Rüzgar Atılımı (Gust) Çizgisi ve Noktaları
-            const gustCoords = hours.map((item, i) => {
-                const cx = 8 + i * (barWidth + gap) + barWidth / 2;
-                const cy = topPad + plotHeight - (item.gust / maxGust) * plotHeight;
-                return { cx, cy, gust: item.gust, hr: item.hr, level: item.level };
-            });
-
-            const gustPoints = gustCoords.map(p => `${p.cx},${p.cy}`).join(' ');
-            svgContent += `<polyline fill="none" stroke="#f43f5e" stroke-width="2.4" points="${gustPoints}" />`;
-
-            gustCoords.forEach((p, i) => {
-                const isSel = p.hr === selectedHr;
-                const r = isSel ? 4.2 : 2.6;
-                svgContent += `<circle cx="${p.cx}" cy="${p.cy}" r="${r}" fill="#f43f5e" stroke="#0f1623" stroke-width="1" class="cursor-pointer" onclick="selectHour(${p.hr})" />`;
-
-                // Her 2 saatte bir veya seçili saatte atılım değerini yaz
-                if (i % 2 === 0 || isSel) {
-                    svgContent += `<text x="${p.cx}" y="${p.cy - 7}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fb7185">${p.gust}</text>`;
-                }
-
-                // Alt saat etiketi
-                const selTextColor = p.level === 'safe' ? '#10b981' : p.level === 'caution' ? '#f59e0b' : '#f43f5e';
-                const labelColor = isSel ? selTextColor : '#94a3b8';
-                const labelWeight = isSel ? '800' : '600';
-                svgContent += `<text x="${p.cx}" y="${chartHeight - 5}" text-anchor="middle" font-size="9.5" font-weight="${labelWeight}" fill="${labelColor}" class="cursor-pointer" onclick="selectHour(${p.hr})">${String(p.hr).padStart(2, '0')}</text>`;
-            });
-
-            container.innerHTML = `<svg viewBox="0 0 ${chartWidth} ${chartHeight}" class="w-full h-40 select-none overflow-visible">${svgContent}</svg>`;
-        }
-
-        // 7 Günlük Tahmin Listesi
-        function renderDailyList() {
-            const listEl = document.getElementById('daily-forecast-list');
-            const d = appState.weatherData.daily;
-            let html = '';
-
-            for (let i = 0; i < d.time.length; i++) {
-                const dateObj = new Date(d.time[i] + 'T00:00:00');
-                const dayTitle = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : `${dateObj.getDate()} ${TR_MONTHS[dateObj.getMonth()]} ${TR_DAYS[dateObj.getDay()]}`;
-                const wmo = decodeWMO(d.weather_code[i], 1);
-                const maxT = Math.round(d.temperature_2m_max[i]);
-                const minT = Math.round(d.temperature_2m_min[i]);
-                const maxGust = Math.round(d.wind_gusts_10m_max[i]);
-                const precipSum = d.precipitation_sum[i] || 0;
-                const probMax = d.precipitation_probability_max[i] || 0;
-
-                const safety = calculateSafetyScore({
-                    windSpeed: d.wind_speed_10m_max[i],
-                    windGust: maxGust,
-                    precip: precipSum,
-                    precipProb: probMax,
-                    temp: minT,
-                    weatherCode: d.weather_code[i],
-                    visibility: 10000
-                });
-
-                const badgeStyle = safety.level === 'safe'
-                    ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                    : safety.level === 'caution'
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-rose-500/15 text-rose-600 dark:text-rose-400';
-
-                const isSelected = i === appState.selectedDayIndex;
-                const rowBg = isSelected ? 'bg-sky-500/10 rounded-xl px-3' : 'px-2 hover:bg-slate-50 dark:hover:bg-cockpit-800/50 rounded-xl';
-
-                html += `
-                    <button onclick="selectDay(${i})" class="w-full py-3 flex items-center justify-between gap-2 transition text-left ${rowBg}">
-                        <div class="flex items-center gap-3 min-w-[130px] sm:min-w-[170px]">
-                            <i data-lucide="${wmo.icon}" class="w-5 h-5 text-sky-500 shrink-0"></i>
-                            <div>
-                                <p class="text-xs sm:text-sm font-bold">${dayTitle}</p>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400">${wmo.text}</p>
-                            </div>
-                        </div>
-
-                        <div class="hidden sm:flex items-center gap-4 text-xs text-slate-600 dark:text-slate-300">
-                            <span class="flex items-center gap-1" title="Maksimum Rüzgar Atılımı">
-                                <i data-lucide="wind" class="w-3.5 h-3.5 text-amber-500"></i>
-                                ${maxGust} km/s
-                            </span>
-                            <span class="flex items-center gap-1" title="Yağış İhtimali">
-                                <i data-lucide="cloud-rain" class="w-3.5 h-3.5 text-emerald-500"></i>
-                                %${probMax}
-                            </span>
-                        </div>
-
-                        <div class="flex items-center gap-3">
-                            <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold ${badgeStyle}">%${safety.score}</span>
-                            <div class="text-right min-w-[54px]">
-                                <span class="text-xs sm:text-sm font-extrabold">${maxT}°</span>
-                                <span class="text-xs text-slate-400 ml-1">${minT}°</span>
-                            </div>
-                        </div>
-                    </button>
-                `;
-            }
-
-            listEl.innerHTML = html;
-        }
-
-        function selectDay(dayIndex) {
-            appState.selectedDayIndex = dayIndex;
-            appState.selectedHourIndex = dayIndex === 0 ? new Date().getHours() : 12;
-            renderAllWeatherUI();
-        }
-
-        // ==========================================
-        // 5. YOLCULUK PLANLAYICI (HARİTASIZ GÜZERGAH ANALİZİ)
-        // ==========================================
-        function initTripSelectors() {
-            const daySelect = document.getElementById('trip-day-select');
-            const hourSelect = document.getElementById('trip-hour-select');
-
-            const now = new Date();
-            daySelect.innerHTML = '';
-            for (let i = 0; i < 7; i++) {
-                const d = new Date(now);
-                d.setDate(now.getDate() + i);
-                const label = i === 0 ? 'Bugün' : i === 1 ? 'Yarın' : `${d.getDate()} ${TR_MONTHS[d.getMonth()]} ${TR_DAYS[d.getDay()]}`;
-                const opt = document.createElement('option');
-                opt.value = i;
-                opt.textContent = label;
-                daySelect.appendChild(opt);
-            }
-
-            hourSelect.innerHTML = '';
-            const currentHr = now.getHours();
-            for (let h = 0; h < 24; h++) {
-                const opt = document.createElement('option');
-                opt.value = h;
-                opt.textContent = `${String(h).padStart(2, '0')}:00`;
-                if (h === currentHr) opt.selected = true;
-                hourSelect.appendChild(opt);
-            }
-        }
-
-        // İki koordinat arası yön açısı (Bearing)
-        function calculateBearing(lat1, lon1, lat2, lon2) {
-            const toRad = deg => deg * Math.PI / 180;
-            const toDeg = rad => rad * 180 / Math.PI;
-            const dLon = toRad(lon2 - lon1);
-            const y = Math.sin(dLon) * Math.cos(toRad(lat2));
-            const x = Math.cos(toRad(lat1)) * Math.sin(toRad(lat2)) - Math.sin(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.cos(dLon);
-            return (toDeg(Math.atan2(y, x)) + 360) % 360;
-        }
-
-        // Güzergah Analizi Çalıştır (OSRM Rota + Open-Meteo Zaman Dilimli Hava)
-        async function analyzeTrip() {
-            const originInput = document.getElementById('trip-origin-input').value.trim();
-            const destInput = document.getElementById('trip-dest-input').value.trim();
-
-            if (!originInput || !destInput) {
-                showToast('Lütfen başlangıç ve hedef konumlarını girin.', 'warning');
-                return;
-            }
-
-            const resultContainer = document.getElementById('trip-result-container');
-            const loadingEl = document.getElementById('trip-loading');
-            const contentEl = document.getElementById('trip-content');
-
-            resultContainer.classList.remove('hidden');
-            loadingEl.classList.remove('hidden');
-            contentEl.innerHTML = '';
-
-            try {
-                // Eğer kullanıcı listeden seçmeden doğrudan yazdıysa ilk eşleşmeyi bul
-                if (!appState.tripOrigin || appState.tripOrigin.name !== originInput) {
-                    const res = await searchLocationsAPI(originInput);
-                    if (!res.length) throw new Error('Başlangıç konumu bulunamadı');
-                    appState.tripOrigin = {
-                        name: res[0].admin1 && res[0].admin1 !== res[0].name ? `${res[0].admin1}, ${res[0].name}` : res[0].name,
-                        lat: res[0].latitude,
-                        lon: res[0].longitude
-                    };
-                }
-
-                if (!appState.tripDest || appState.tripDest.name !== destInput) {
-                    const res = await searchLocationsAPI(destInput);
-                    if (!res.length) throw new Error('Hedef konum bulunamadı');
-                    appState.tripDest = {
-                        name: res[0].admin1 && res[0].admin1 !== res[0].name ? `${res[0].admin1}, ${res[0].name}` : res[0].name,
-                        lat: res[0].latitude,
-                        lon: res[0].longitude
-                    };
-                }
-
-                const o = appState.tripOrigin;
-                const d = appState.tripDest;
-
-                // OSRM üzerinden gerçek karayolu mesafesi, süresi ve koordinat dizisi
-                const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${o.lon},${o.lat};${d.lon},${d.lat}?overview=full&geometries=geojson`;
-                const osrmRes = await fetch(osrmUrl);
-                let coords = [[o.lon, o.lat], [(o.lon + d.lon) / 2, (o.lat + d.lat) / 2], [d.lon, d.lat]];
-                let totalDistKm = 0;
-                let totalDurationSec = 0;
-
-                if (osrmRes.ok) {
-                    const osrmData = await osrmRes.json();
-                    if (osrmData.routes && osrmData.routes[0]) {
-                        coords = osrmData.routes[0].geometry.coordinates;
-                        totalDistKm = osrmData.routes[0].distance / 1000;
-                        totalDurationSec = osrmData.routes[0].duration;
-                    }
-                }
-
-                // Rotayı maksimum 5 kontrol noktasına böl (Başlangıç -> Ara Noktalar -> Hedef)
-                const numSamples = Math.min(5, Math.max(3, Math.ceil(totalDistKm / 65) + 1));
-                const waypoints = [];
-
-                for (let i = 0; i < numSamples; i++) {
-                    const ratio = i / (numSamples - 1);
-                    const coordIdx = Math.min(coords.length - 1, Math.floor(ratio * (coords.length - 1)));
-                    const [lon, lat] = coords[coordIdx];
-
-                    // Bir sonraki noktaya doğru gidiş açısı (rüzgar açısı için)
-                    const nextIdx = Math.min(coords.length - 1, coordIdx + Math.max(1, Math.floor(coords.length / 20)));
-                    const prevIdx = Math.max(0, coordIdx - Math.max(1, Math.floor(coords.length / 20)));
-                    const bearing = calculateBearing(coords[prevIdx][1], coords[prevIdx][0], coords[nextIdx][1], coords[nextIdx][0]);
-
-                    let label = i === 0 ? o.name : i === numSamples - 1 ? d.name : `Güzergah ${Math.round(totalDistKm * ratio)}. km`;
-
-                    // Ara noktaların yerleşim adını bulmaya çalış
-                    if (i > 0 && i < numSamples - 1) {
-                        try {
-                            const rev = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=tr`);
-                            if (rev.ok) {
-                                const rData = await rev.json();
-                                const area = rData.locality || rData.principalSubdivision;
-                                if (area) label = `${area} Geçişi (~${Math.round(totalDistKm * ratio)}. km)`;
-                            }
-                        } catch (_) {}
-                    }
-
-                    waypoints.push({
-                        label,
-                        lat,
-                        lon,
-                        ratio,
-                        bearing,
-                        elapsedHours: (totalDurationSec / 3600) * ratio
-                    });
-                }
-
-                const startDayOffset = parseInt(document.getElementById('trip-day-select').value, 10);
-                const startHour = parseInt(document.getElementById('trip-hour-select').value, 10);
-
-                // Her durak için varış saatindeki gerçek hava verisini çek
-                const waypointResults = await Promise.all(waypoints.map(async (wp) => {
-                    const wData = await fetchWeatherForCoords(wp.lat, wp.lon);
-                    const arrivalFloatHour = startDayOffset * 24 + startHour + wp.elapsedHours;
-                    const targetIdx = Math.min(wData.hourly.time.length - 1, Math.round(arrivalFloatHour));
-
-                    const h = wData.hourly;
-                    const temp = h.temperature_2m[targetIdx];
-                    const apparent = h.apparent_temperature[targetIdx];
-                    const windSpeed = h.wind_speed_10m[targetIdx];
-                    const windGust = h.wind_gusts_10m[targetIdx];
-                    const windDir = h.wind_direction_10m[targetIdx];
-                    const precip = h.precipitation[targetIdx];
-                    const prob = h.precipitation_probability[targetIdx] || 0;
-                    const wCode = h.weather_code[targetIdx];
-                    const isDay = h.is_day ? h.is_day[targetIdx] : 1;
-
-                    const timeStr = h.time[targetIdx].split('T')[1];
-                    const safety = calculateSafetyScore({
-                        windSpeed,
-                        windGust,
-                        precip,
-                        precipProb: prob,
-                        temp,
-                        weatherCode: wCode,
-                        visibility: h.visibility ? h.visibility[targetIdx] : 10000
-                    });
-
-                    return {
-                        ...wp,
-                        timeStr,
-                        temp,
-                        apparent,
-                        windSpeed,
-                        windGust,
-                        windDir,
-                        windAngleText: analyzeWindAngle(wp.bearing, windDir),
-                        precip,
-                        prob,
-                        wmo: decodeWMO(wCode, isDay),
-                        safety
-                    };
-                }));
-
-                // Kritik Uyarıları Topla ("Şuralara Dikkat")
-                const warnings = [];
-                waypointResults.forEach(wp => {
-                    if (wp.safety.level !== 'safe') {
-                        warnings.push(`<strong>${wp.label} (Saat ${wp.timeStr}):</strong> ${wp.safety.reasons[0]} (${wp.windAngleText}, atılım ${Math.round(wp.windGust)} km/s).`);
-                    }
-                });
-
-                const durationHrs = Math.floor(totalDurationSec / 3600);
-                const durationMins = Math.round((totalDurationSec % 3600) / 60);
-                const summaryBannerStyle = warnings.some(w => w.includes('tehlikeli') || w.includes('buzlanma') || w.includes('Kar'))
-                    ? 'bg-rose-500/15 border-rose-500/40 text-rose-950 dark:text-rose-100'
-                    : warnings.length > 0
-                    ? 'bg-amber-500/15 border-amber-500/40 text-amber-950 dark:text-amber-100'
-                    : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-950 dark:text-emerald-100';
-
-                let html = `
-                    <div class="p-3.5 rounded-xl border ${summaryBannerStyle} space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <span class="text-xs font-extrabold uppercase tracking-wider flex items-center gap-1.5">
-                                <i data-lucide="alert-circle" class="w-4 h-4"></i>
-                                ${warnings.length > 0 ? 'Şuralara Dikkat!' : 'Güzergah Genelinde Hava Uygun'}
-                            </span>
-                            <span class="text-xs font-bold opacity-80">~${Math.round(totalDistKm)} km • ${durationHrs > 0 ? durationHrs + ' sa ' : ''}${durationMins} dk</span>
-                        </div>
-                        ${warnings.length > 0
-                            ? `<ul class="text-xs space-y-1 list-disc list-inside">${warnings.map(w => `<li>${w}</li>`).join('')}</ul>`
-                            : `<p class="text-xs opacity-90">Seçilen saat aralığında güzergah boyunca kritik rüzgar hamlesi, yağış veya buzlanma riski görünmüyor.</p>`
-                        }
-                    </div>
-
-                    <div class="space-y-2">
-                `;
-
-                waypointResults.forEach((wp) => {
-                    const dotColor = wp.safety.level === 'safe' ? 'bg-emerald-500' : wp.safety.level === 'caution' ? 'bg-amber-500' : 'bg-rose-500';
-                    html += `
-                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-cockpit-800/70 border border-slate-200/70 dark:border-cockpit-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <div class="flex items-center gap-2.5">
-                                <span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span>
-                                <div>
-                                    <div class="flex items-center gap-2">
-                                        <span class="text-xs font-extrabold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-cockpit-700">${wp.timeStr}</span>
-                                        <span class="text-xs sm:text-sm font-bold">${wp.label}</span>
-                                    </div>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${wp.wmo.text} • ${wp.windAngleText}</p>
-                                </div>
-                            </div>
-
-                            <div class="flex items-center justify-between sm:justify-end gap-4 text-xs pl-5 sm:pl-0">
-                                <span class="font-bold">${Math.round(wp.temp)}° <span class="font-normal text-slate-400">(His. ${Math.round(wp.apparent)}°)</span></span>
-                                <span class="font-semibold text-amber-600 dark:text-amber-400">${Math.round(wp.windSpeed)}/${Math.round(wp.windGust)} km/s</span>
-                                <span class="font-extrabold px-2 py-0.5 rounded bg-slate-200/70 dark:bg-cockpit-900">%${wp.safety.score}</span>
-                            </div>
-                        </div>
-                    `;
-                });
-
-                html += `</div>`;
-                contentEl.innerHTML = html;
-                lucide.createIcons();
-
-            } catch (err) {
-                console.error(err);
-                showToast(err.message || 'Güzergah analizi yapılamadı.', 'error');
-                resultContainer.classList.add('hidden');
-            } finally {
-                loadingEl.classList.add('hidden');
-            }
-        }
-
-        // ==========================================
-        // 6. OLAY DİNLEYİCİLERİ & OTOMATİK TAMAMLAMA
-        // ==========================================
-        function setupAutocomplete(inputEl, dropdownEl, onSelect) {
-            let debounceTimer = null;
-
-            inputEl.addEventListener('input', () => {
-                clearTimeout(debounceTimer);
-                const val = inputEl.value.trim();
-
-                if (inputEl.id === 'location-search-input') {
-                    document.getElementById('clear-search-btn').classList.toggle('hidden', !val);
-                }
-
-                if (val.length < 2) {
-                    dropdownEl.classList.add('hidden');
-                    return;
-                }
-
-                debounceTimer = setTimeout(async () => {
-                    const results = await searchLocationsAPI(val);
-                    if (!results.length) {
-                        dropdownEl.innerHTML = `<div class="p-3 text-xs text-slate-500">Sonuç bulunamadı</div>`;
-                        dropdownEl.classList.remove('hidden');
-                        return;
-                    }
-
-                    dropdownEl.innerHTML = results.map(r => {
-                        const title = r.admin1 && r.admin1 !== r.name ? `${r.admin1}, ${r.name}` : r.name;
-                        const sub = [r.admin2, r.country].filter(Boolean).join(' • ');
-                        return `
-                            <button type="button" class="w-full px-3.5 py-2.5 text-left hover:bg-slate-100 dark:hover:bg-cockpit-700 transition flex items-center justify-between gap-2"
-                                data-name="${title}" data-lat="${r.latitude}" data-lon="${r.longitude}">
-                                <div>
-                                    <p class="text-xs sm:text-sm font-bold">${title}</p>
-                                    <p class="text-[11px] text-slate-500 dark:text-slate-400">${sub}</p>
-                                </div>
-                                <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400"></i>
-                            </button>
-                        `;
-                    }).join('');
-
-                    dropdownEl.classList.remove('hidden');
-                    lucide.createIcons();
-
-                    dropdownEl.querySelectorAll('button').forEach(btn => {
-                        btn.addEventListener('click', () => {
-                            const selected = {
-                                name: btn.dataset.name,
-                                lat: parseFloat(btn.dataset.lat),
-                                lon: parseFloat(btn.dataset.lon)
-                            };
-                            inputEl.value = selected.name;
-                            dropdownEl.classList.add('hidden');
-                            onSelect(selected);
-                        });
-                    });
-                }, 300);
-            });
-
-            document.addEventListener('click', (e) => {
-                if (!inputEl.contains(e.target) && !dropdownEl.contains(e.target)) {
-                    dropdownEl.classList.add('hidden');
-                }
-            });
-        }
-
-        // Tema Değiştirici
-        function toggleTheme() {
-            document.documentElement.classList.toggle('dark');
-        }
-
-        // Sayfa Yüklendiğinde Başlat
-        window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            initTripSelectors();
-
-            // Ana Konum Arama
-            setupAutocomplete(
-                document.getElementById('location-search-input'),
-                document.getElementById('search-results-dropdown'),
-                (loc) => loadMainLocation(loc.name, loc.lat, loc.lon)
-            );
-
-            // Yolculuk Başlangıç & Hedef Arama
-            setupAutocomplete(
-                document.getElementById('trip-origin-input'),
-                document.getElementById('origin-dropdown'),
-                (loc) => { appState.tripOrigin = loc; }
-            );
-            setupAutocomplete(
-                document.getElementById('trip-dest-input'),
-                document.getElementById('dest-dropdown'),
-                (loc) => { appState.tripDest = loc; }
-            );
-
-            // Arama Temizleme Butonu
-            document.getElementById('clear-search-btn').addEventListener('click', () => {
-                const inp = document.getElementById('location-search-input');
-                inp.value = '';
-                document.getElementById('clear-search-btn').classList.add('hidden');
-                document.getElementById('search-results-dropdown').classList.add('hidden');
-                inp.focus();
-            });
-
-            // GPS ve Tema Butonları
-            document.getElementById('gps-btn-mobile').addEventListener('click', () => detectUserLocation(false));
-            document.getElementById('gps-btn-desktop').addEventListener('click', () => detectUserLocation(false));
-            document.getElementById('theme-btn-mobile').addEventListener('click', toggleTheme);
-            document.getElementById('theme-btn-desktop').addEventListener('click', toggleTheme);
-
-            // Yolculuk Sekmesi Aç/Kapat
-            document.getElementById('toggle-trip-btn').addEventListener('click', () => {
-                const body = document.getElementById('trip-planner-body');
-                const chevron = document.getElementById('trip-chevron');
-                body.classList.toggle('hidden');
-                chevron.classList.toggle('rotate-180');
-            });
-
-            // Güzergah Analiz Butonu
-            document.getElementById('analyze-trip-btn').addEventListener('click', analyzeTrip);
-
-            // Açılışta Konumu Otomatik Tespit Et ve Hava Durumunu Getir
-            detectUserLocation(true);
+      });
+
+      const gustPoints = hours.map((h, i) => {
+        const cx = 24 + i * (barWidth + gap) + barWidth / 2;
+        const cy = topPad + plotHeight - ((h.gust || 0) / maxGust) * plotHeight;
+        return `${cx},${cy.toFixed(1)}`;
+      }).join(" ");
+
+      const windPoints = hours.map((h, i) => {
+        const cx = 24 + i * (barWidth + gap) + barWidth / 2;
+        const cy = topPad + plotHeight - ((h.wind || 0) / maxGust) * plotHeight;
+        return `${cx},${cy.toFixed(1)}`;
+      }).join(" ");
+
+      svgContent += `<polyline fill="none" stroke="#9aa7bc" stroke-width="1.5" stroke-dasharray="4 3" points="${windPoints}" />`;
+      svgContent += `<polyline fill="none" stroke="#facc15" stroke-width="2" points="${gustPoints}" />`;
+
+      document.getElementById("chartWrap").innerHTML = `
+        <svg width="${chartWidth}" height="${chartHeight}" viewBox="0 0 ${chartWidth} ${chartHeight}">
+          ${svgContent}
+        </svg>
+      `;
+    }
+
+    function renderDailyList() {
+      const list = document.getElementById("dailyList");
+      list.innerHTML = state.daily.map(d => {
+        const dayName = new Date(d.date + "T12:00:00").toLocaleDateString("tr-TR", { weekday: "short", day: "numeric", month: "short" });
+        return `
+          <div class="day-row ${d.levelClass}">
+            <div><strong>${dayName}</strong> · ${d.statusText} (${d.score}%)</div>
+            <div>${d.minT.toFixed(0)}° / ${d.maxT.toFixed(0)}°C · Hamle ${Math.round(d.gMax)} km/sa · Yağış ${d.pSum.toFixed(1)} mm</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function searchCityAndLoad() {
+      const q = document.getElementById("cityInput").value.trim();
+      if (!q) return;
+      setStatus("Konum aranıyor...", "loading");
+      try {
+        const geoRes = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&language=tr`);
+        const geoData = await geoRes.json();
+        if (!geoData.results || !geoData.results.length) throw new Error("Konum bulunamadı");
+        const place = geoData.results[0];
+        state.lat = place.latitude;
+        state.lon = place.longitude;
+        state.locationName = place.admin1 ? `${place.name} / ${place.admin1}` : place.name;
+        await refreshWeatherData();
+      } catch (err) {
+        const suffix = state.lastSuccessTime ? ` · Son veri: ${state.lastSuccessTime}` : "";
+        setStatus(`Güncellenemedi${suffix}`, "stale");
+      }
+    }
+
+    async function geocodePoint(query) {
+      const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=1&language=tr`);
+      const data = await res.json();
+      if (!data.results || !data.results.length) throw new Error("Nokta bulunamadı");
+      return data.results[0];
+    }
+
+    async function planRoute() {
+      const origin = document.getElementById("originInput").value.trim();
+      const dest = document.getElementById("destInput").value.trim();
+      const summaryEl = document.getElementById("routeSummary");
+      if (!origin || !dest) {
+        summaryEl.textContent = "Lütfen çıkış ve varış noktalarını girin.";
+        return;
+      }
+
+      summaryEl.textContent = "Rota ve tahmini varış saatindeki hava koşulları hesaplanıyor...";
+      try {
+        const [p1, p2] = await Promise.all([geocodePoint(origin), geocodePoint(dest)]);
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${p1.longitude},${p1.latitude};${p2.longitude},${p2.latitude}?overview=false`;
+        const rRes = await fetch(osrmUrl);
+        const rData = await rRes.json();
+        if (!rData.routes || !rData.routes.length) throw new Error("Rota hesaplanamadı");
+
+        const route = rData.routes[0];
+        const km = (route.distance / 1000).toFixed(1);
+        const mins = Math.round(route.duration / 60);
+        const arrival = new Date(Date.now() + route.duration * 1000);
+        const arrivalStr = formatTime(arrival);
+
+        const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p2.latitude}&longitude=${p2.longitude}&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timezone=auto&forecast_days=2`);
+        const wData = await wRes.json();
+        const targetIso = arrival.toISOString().slice(0, 13);
+        let idx = wData.hourly.time.findIndex(t => t.slice(0, 13) >= targetIso);
+        if (idx < 0) idx = 0;
+
+        const destEval = evaluateHourSafety({
+          temp: wData.hourly.temperature_2m[idx],
+          precip: wData.hourly.precipitation[idx] ?? 0,
+          precipProb: wData.hourly.precipitation_probability[idx] ?? 0,
+          gust: wData.hourly.wind_gusts_10m[idx] ?? 0
         });
-    </script>
+
+        summaryEl.className = `alert-item ${destEval.level === "safe" ? "safe" : destEval.level === "warn" ? "warn" : "danger"}`;
+        summaryEl.textContent = `${p1.name} → ${p2.name}: ${km} km, yaklaşık ${mins} dk (Tahmini varış ${arrivalStr}). Varışta ${p2.name} için durum: ${destEval.statusText} (${destEval.score}%) · ${wData.hourly.temperature_2m[idx].toFixed(1)}°C, hamle ${Math.round(wData.hourly.wind_gusts_10m[idx] ?? 0)} km/sa.`;
+      } catch (err) {
+        summaryEl.className = "alert-item warn";
+        summaryEl.textContent = "Rota bilgisi şu an alınamadı. Bağlantıyı veya nokta adlarını kontrol edip tekrar deneyin.";
+      }
+    }
+
+    async function refreshWeatherData() {
+      setStatus("Güncelleniyor...", "loading");
+      try {
+        await fetchForecastData();
+        const nowTime = formatTime(new Date());
+        state.lastSuccessTime = nowTime;
+        setStatus(`Canlı · ${nowTime}`, "live");
+      } catch (err) {
+        const suffix = state.lastSuccessTime ? ` · Son veri: ${state.lastSuccessTime}` : "";
+        setStatus(`Güncellenemedi${suffix}`, "stale");
+      }
+    }
+
+    window.addEventListener("online", () => {
+      refreshWeatherData();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && state.hourly.length === 0) {
+        refreshWeatherData();
+      }
+    });
+
+    function initApp() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            state.lat = pos.coords.latitude;
+            state.lon = pos.coords.longitude;
+            state.locationName = "Mevcut Konum";
+            refreshWeatherData();
+          },
+          () => refreshWeatherData(),
+          { timeout: 5000 }
+        );
+      } else {
+        refreshWeatherData();
+      }
+    }
+
+    initApp();
+  </script>
 </body>
 </html>
